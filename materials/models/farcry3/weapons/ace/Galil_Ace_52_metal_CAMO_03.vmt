@@ -1,0 +1,16 @@
+"VertexLitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/ACE/Galil_Ace_52_CAMO_03"
+    "$bumpmap"     "models/FarCry3/weapons/ACE/Galil_Ace_52_normal"
+    "$ssbump"      1
+
+    "$surfaceprop" "metal"
+    "$model"       1
+
+    "$phong"                1
+    "$phongexponenttexture" "models/FarCry3/weapons/ACE/Galil_Ace_52_phong"
+    "$phongalbedotint"      1
+    "$phongalbedoboost"     10
+    "$phongfresnelranges"   "[1 2 3]"
+    "$phongboost"           1
+}

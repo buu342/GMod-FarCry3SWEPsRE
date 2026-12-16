@@ -1,0 +1,22 @@
+"UnlitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/common/LensParallax_Side"
+    "$bumpmap"     "models/FarCry3/weapons/common/ScopeBump"
+    "$translucent" "1"
+    
+    "$color2" "[0.0313726 0.454902 0.94314]"
+
+    "$phong"              "1"
+    "$phongexponent"      "1"
+    "$phongboost"         "0.2"
+    "$phongwarptexture"   "models/FarCry3/weapons/common/ScopePhongWrap_White"
+
+    Proxies 
+    {
+        FC3_ScopeGlow
+        {
+           "result"  "$color2"
+           "result2" "$phongboost"
+        }
+    }
+}

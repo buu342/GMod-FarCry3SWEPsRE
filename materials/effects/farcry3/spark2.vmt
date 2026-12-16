@@ -1,0 +1,11 @@
+"VertexLitGeneric"
+{
+    "$basetexture" "effects/farcry3/spark2"
+    "$blendtintbybasealpha" "1"
+
+    "$additive"                   1
+    "$envmapmask"                 "vgui/white"
+    "$selfillum_envmapmask_alpha" 1
+
+    "$color2" "[1 0.3 0]"
+}

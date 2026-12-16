@@ -1,0 +1,16 @@
+"VertexLitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/P416/P416_TONE_01"
+    "$bumpmap"     "models/FarCry3/weapons/P416/P416_normal"
+    "$ssbump"      1
+
+    "$surfaceprop" "metal"
+    "$model"       1
+
+    "$phong"                1
+    "$phongexponenttexture" "models/FarCry3/weapons/P416/P416_phong"
+    "$phongalbedotint"      1
+    "$phongalbedoboost"     10
+    "$phongfresnelranges"   "[1 2 3]"
+    "$phongboost"           1
+}

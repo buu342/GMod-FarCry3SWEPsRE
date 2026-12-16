@@ -1,0 +1,15 @@
+"VertexLitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/Skorpion/VZ61_CAMO_03"
+    "$bumpmap"     "models/FarCry3/weapons/Skorpion/VZ61_normal"
+    "$ssbump"      1
+
+    "$model"       1
+
+    "$phong"                1
+    "$phongexponenttexture" "models/FarCry3/weapons/Skorpion/VZ61_phong"
+    "$phongalbedotint"      1
+    "$phongalbedoboost"     10
+    "$phongfresnelranges"   "[1 2 3]"
+    "$phongboost"           1
+}

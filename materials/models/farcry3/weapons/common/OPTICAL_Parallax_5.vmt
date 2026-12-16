@@ -1,0 +1,16 @@
+"UnlitGeneric"
+{
+    "$basetexture"   "models/FarCry3/weapons/common/Lens_Glow"
+    "$bumpmap"       "models/FarCry3/weapons/common/BumpScope"
+    "$translucent"   "1"
+    "$color2"        "[0.0313726 0.454902 0.94314]"
+
+    Proxies 
+    {
+        FC3_ScopeGlow
+        {
+           "result"  "$color2"
+           "result2" "$phongboost"
+        }
+    }
+}

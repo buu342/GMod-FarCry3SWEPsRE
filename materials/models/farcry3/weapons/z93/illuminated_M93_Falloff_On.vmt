@@ -1,0 +1,5 @@
+"UnlitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/Common/LensFalloff_Illuminated"
+    "$translucent" 1
+}

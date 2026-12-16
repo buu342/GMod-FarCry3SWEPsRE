@@ -1,0 +1,21 @@
+"VertexLitGeneric"
+{
+    "$baseTexture" "models/FarCry3/weapons/common/Sight_03"
+    "$blendtintbybasealpha" "1"
+
+    "$additive"                   1
+    "$envmapmask"                 "vgui/white"
+    "$selfillum_envmapmask_alpha" 1
+
+    "$color2" "[0.7 0.1 0]"
+    
+    "Proxies" 
+    { 
+        "AnimatedTexture" 
+        { 
+            "animatedTextureVar"         "$basetexture" 
+            "animatedTextureFrameNumVar" "$frame" 
+            "animatedTextureFrameRate"   "10" 
+        }
+    }
+}

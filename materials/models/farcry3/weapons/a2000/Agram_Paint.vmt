@@ -1,0 +1,19 @@
+"VertexLitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/A2000/Agram"
+    "$bumpmap"     "models/FarCry3/weapons/A2000/Agram_normal"
+    "$ssbump"      1
+
+    "$model"       1
+
+    "$phong"                1
+    "$phongexponenttexture" "models/FarCry3/weapons/A2000/Agram_phong"
+    "$phongalbedotint"      1
+    "$phongalbedoboost"     10
+    "$phongfresnelranges"   "[1 2 3]"
+    "$phongboost"           1
+
+    "$envmap"                   "env_cubemap"
+    "$envmaptint"               "[.05 .05 .05]"
+    "$normalmapalphaenvmapmask" 1
+}

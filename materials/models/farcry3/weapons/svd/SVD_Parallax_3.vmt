@@ -1,0 +1,15 @@
+"UnlitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/common/Lens_Glow"
+    "$translucent" "1"
+    "$color2"        "[1 0.9 0.4]"
+
+    Proxies 
+    {
+        FC3_ScopeGlow
+        {
+           "result"  "$color2"
+           "result2" "$phongboost"
+        }
+    }
+}

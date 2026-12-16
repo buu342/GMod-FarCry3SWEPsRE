@@ -1,0 +1,5 @@
+"UnlitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/common/ACOG_FIBER"
+    "$selfillum"   1
+}

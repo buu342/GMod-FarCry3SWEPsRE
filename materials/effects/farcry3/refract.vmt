@@ -1,0 +1,7 @@
+"Refract"
+{
+    "$normalmap"     "effects/farcry3/refract"
+    "$refractamount" "0.001"
+    "$refracttint"   "[1 1 1]"
+    "$bluramount"    "0"
+}

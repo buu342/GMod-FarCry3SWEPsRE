@@ -1,0 +1,15 @@
+"UnlitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/common/Gradient"
+    "$translucent" 1
+    "$color2"      "[0.984314 0.254902 0.0313726]"
+
+    Proxies 
+    {
+        FC3_ScopeGlow
+        {
+           "result"  "$color2"
+           "result2" ""
+        }
+    }
+}

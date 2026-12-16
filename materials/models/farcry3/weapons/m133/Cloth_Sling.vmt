@@ -1,0 +1,19 @@
+"VertexLitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/M133/Cloth_Sling"
+    "$bumpmap"     "models/FarCry3/weapons/M133/Cloth_Sling_normal"
+    "$ssbump"      1
+
+    "$surfaceprop" "metal"
+    "$model"       1
+
+    "$phong"                1
+    "$phongexponenttexture" "models/FarCry3/weapons/M133/Cloth_Sling_phong"
+    "$phongalbedotint"      1
+    "$phongalbedoboost"     10
+    "$phongfresnelranges"   "[1 2 3]"
+    "$phongboost"           1
+
+    "$detail" "models/FarCry3/weapons/Generic/Fabric"
+    "$detailscale" "[1 2]"
+}

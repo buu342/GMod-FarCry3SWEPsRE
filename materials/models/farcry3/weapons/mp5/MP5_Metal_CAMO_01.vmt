@@ -1,0 +1,18 @@
+"VertexLitGeneric"
+{
+    "$basetexture" "models/FarCry3/weapons/MP5/MP5_CAMO_01"
+    "$bumpmap"     "models/FarCry3/weapons/MP5/MP5_normal"
+    "$ssbump"      1
+
+    "$surfaceprop" "metal"
+    "$model"       1
+    
+    "$phong"              1
+    "$phongexponent"      20
+    "$phongboost"         1
+    "$phongfresnelranges" "[0.05 0.5 1]"
+
+    "$rimlight"         1
+    "$rimlightexponent" 12
+    "$rimlightboost"    0.3
+}
