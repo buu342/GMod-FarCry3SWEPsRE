@@ -806,6 +806,42 @@ sound.Add(soundData)
 
 
 /*===============================================================================
+                                     Grenade
+===============================================================================*/
+//{
+local soundData = {
+    name        = "Weapon_FC3_Grenade.PullPin",
+    channel     = CHAN_USER_BASE,
+    volume      = 0.3,
+    soundlevel  = 80,
+    pitchstart  = 100,
+    pitchend    = 100,
+    sound       = {
+        "FarCry3/weapons/Grenade/pin1.wav",
+        "FarCry3/weapons/Grenade/pin2.wav",
+        "FarCry3/weapons/Grenade/pin3.wav"
+    }
+}
+sound.Add(soundData)
+
+local soundData = {
+    name        = "Weapon_FC3_Grenade.Throw",
+    channel     = CHAN_USER_BASE,
+    volume      = 0.3,
+    soundlevel  = 80,
+    pitchstart  = 100,
+    pitchend    = 100,
+    sound       = {
+        "FarCry3/weapons/Grenade/throw1.wav",
+        "FarCry3/weapons/Grenade/throw2.wav",
+        "FarCry3/weapons/Grenade/throw3.wav"
+    }
+}
+sound.Add(soundData)
+//}
+
+
+/*===============================================================================
                                       M133
 ===============================================================================*/
 //{

@@ -3,7 +3,7 @@
 This is the weapon base used by Far Cry 3 SWEPs. It is an 
 extension of Buu342's Weapon Base 2, providing things like 
 weapon modifications, paint jobs, and looping firing sounds.
-<Git URL to be put here when I publish>
+https://github.com/buu342/GMod-FarCry3SWEPsRE
 **************************************************************/
 
 /*------------------------------------------------------------
@@ -25,6 +25,7 @@ TODO:
         - Add a function for people to register custom paintjobs
         - Add option for bow speed upgrade (50% faster (Combat Archery))
         - FC3 Ammo and HL2 Ammo
+        - Ammo pickup
         - Falling hands and Swimming hands
         - FC3 Healing anims
         - Comment code
@@ -915,6 +916,43 @@ function SWEP:DrawScope()
     end
 end
 
+hook.Add("PlayerCanPickupWeapon", "BuuFC3_PickupWeapons", function(ply, weapon)
+    if (weapon.IsBuu342FC3SWEP) then
+        local groundgun = weapon:GetCreationTime() < CurTime()
+
+        if (groundgun) then
+            local ammotype = weapon:GetPrimaryAmmoType()
+            local ammoleft = weapon:Clip1()
+
+            ply:GiveAmmo(ammoleft, ammotype)
+            weapon:SetClip1(0)
+
+            if (!ply:KeyDown(IN_USE)) then
+                return false
+            end
+        end
+
+        return true
+    end
+end)
+
+
+
+
+
+local THROWSTATE_NONE     = 0
+local THROWSTATE_START    = 1
+local THROWSTATE_PRIME    = 2
+local THROWSTATE_COOKING  = 3
+local THROWSTATE_THROWING = 4
+local THROWSTATE_THROWN   = 5
+
+local THROWTIME_START     = 0.3
+local THROWTIME_PRIME     = 0.4333
+local THROWTIME_COOKING   = 3
+local THROWTIME_THROWING  = 0.5
+local THROWTIME_THROW     = 0.1333 -- When the throw happens in the animation
+local THROWTIME_THROWN    = 0.3
 
 if CLIENT then
     hook.Add("PostDrawOpaqueRenderables", "BuuFC3_Scope3D", function(depth, skybox)
@@ -1056,7 +1094,338 @@ if CLIENT then
             cam.End2D()
         end
     end)
+
+
+    /*-----------------------------
+        Buu_FC3_ThrowingViewModelLower
+        Lowers the viewmodel when throwing a Grenade
+        @Param The weapon
+        @Param The viewmodel
+        @Param The old viewmodel position (before we change it)
+        @Param The old viewmodel angle (before we change it)
+        @Param The new viewmodel position
+        @Param The new viewmodel angle
+    -----------------------------*/
+
+    local function Buu_FC3_ThrowingViewModelLower(wep, vm, oldpos, oldang, pos, ang) 
+    
+        -- If a Grenade is currently being thrown
+        if (LocalPlayer().FC3_ThrowState != nil && LocalPlayer().FC3_ThrowState >= THROWSTATE_START) then
+            -- Calculate how much change to make
+            local change = 1
+            if (LocalPlayer().FC3_ThrowState == THROWSTATE_START) then
+                change = 1-(LocalPlayer().FC3_ThrowTime - CurTime())/THROWTIME_START
+            elseif (LocalPlayer().FC3_ThrowState == THROWSTATE_THROWN) then
+                change = (LocalPlayer().FC3_ThrowTime - CurTime())/THROWTIME_THROWN
+            end
+            change = (change/2)*math.pi
+            if change < 0 then
+                change = 0
+            end
+            local newpos = pos + Vector(0,0,math.sin(change*2)*2)
+            local newang = ang + Angle(math.sin(change)*30,0,0)
+            
+            -- Rotate the viewmodel
+            if (weapons.IsBasedOn(wep:GetClass(), "mg_base")) then -- Workaround for Mushroom Guy's Modern Warfare Base
+                wep.m_ViewModel:SetPos(newpos)
+                wep.m_ViewModel:SetAngles(newang)
+            else
+                vm:SetRenderOrigin(newpos)
+                vm:SetRenderAngles(newang)
+            end
+        end
+    end
+    hook.Add("CalcViewModelView", "Buu_FC3_ThrowingViewModelLower", Buu_FC3_ThrowingViewModelLower)
+
+
+    /*-----------------------------
+        Buu_FC3_ThrowingAnimation
+        Creates a fake viewmodel that plays the Grenade throwing animation
+    -----------------------------*/
+
+    local function Buu_FC3_ThrowingAnimation() 
+        local ply = LocalPlayer()
+    
+        -- If a Grenade is currently being thrown
+        if (ply.FC3_ThrowState != nil && ply.FC3_ThrowState > THROWSTATE_START && ply.FC3_ThrowState <= THROWSTATE_THROWING && GetViewEntity() == LocalPlayer() && !LocalPlayer():ShouldDrawLocalPlayer()) then
+
+            -- Create a 3D camera, and iterate through all the entities
+            cam.Start3D(EyePos(), EyeAngles(), 50) 
+                for k, v in pairs(ents.GetAll()) do 
+                
+                    -- If we found our viewmodel
+                    if (v:GetClass() == "viewmodel") then
+                    
+                        -- Don't manipulate our current viewmodel model
+                        v:SetRenderOrigin(EyePos())
+                        v:SetRenderAngles(EyeAngles())
+                        
+                        -- Get the player's c_hands, and make sure they exist
+                        local simplemodel = player_manager.TranslateToPlayerModelName( ply:GetModel() )
+                        local info = player_manager.TranslatePlayerHands( simplemodel )
+                        if (!info) then return end
+                        
+                        -- If the Grenade throw clientside model doesn't exist, create it
+                        if (!IsValid(ply.Grenade)) then
+                            ply.Grenade = ClientsideModel("models/weapons/FarCry3/c_grenade.mdl")
+                        end
+                        
+                        -- Set stuff on the Grenade throwing viewmodel, but don't render it
+                        ply.Grenade:SetRenderOrigin(v:GetPos())
+                        ply.Grenade:SetRenderAngles(v:GetAngles())
+                        if (ply.FC3_ThrowState == THROWSTATE_PRIME) then
+                            ply.Grenade:ResetSequence("prime")
+                            ply.Grenade:SetCycle(1 - (ply.FC3_ThrowTime-CurTime())/THROWTIME_PRIME)
+                        elseif (ply.FC3_ThrowState == THROWSTATE_COOKING) then
+                            ply.Grenade:ResetSequence("cook")
+                            ply.Grenade:SetCycle(1 - (ply.FC3_ThrowLife-CurTime())/THROWTIME_COOKING)
+                        elseif (ply.FC3_ThrowState == THROWSTATE_THROWING) then
+                            ply.Grenade:ResetSequence("throw")
+                            ply.Grenade:SetCycle(1 - (ply.FC3_ThrowTime-CurTime())/THROWTIME_THROWING)
+                        end
+                        ply.Grenade:SetupBones()
+                        ply.Grenade:DrawModel()
+                        ply.Grenade:SetNoDraw(true)
+                        
+                        -- If the viewmodel hands don't exist, create them
+                        if (!IsValid(ply.GrenadeHands)) then
+                            ply.GrenadeHands = ClientsideModel(info.model)
+                        end
+                        
+                        -- Get the player's color
+                        local playerColor = v:GetOwner():GetPlayerColor()
+                        ply.GrenadeHands.GetPlayerColor = function()
+                            return playerColor
+                        end
+                        
+                        -- Draw the Grenade throwing hands by bonemerging them to the Grenade throw viewmodel
+                        ply.GrenadeHands:SetSkin(info.skin)
+                        ply.GrenadeHands:SetBodyGroups(info.body)
+                        ply.GrenadeHands:AddEffects(EF_BONEMERGE)
+                        ply.GrenadeHands:SetParent(ply.Grenade)
+                        ply.GrenadeHands:DrawModel()
+                        ply.GrenadeHands:SetNoDraw(true)
+                    end
+                end 
+            cam.End3D() 
+        end
+        
+        -- If we're not throwing anymore, or the player is dead, then remove the clientside model
+        if (!IsValid(ply) || !ply:Alive() || (ply.FC3_ThrowState == nil || ply.FC3_ThrowState == 0)) then
+            if (ply.Grenade != nil) then
+                ply.Grenade:Remove()
+                ply.Grenade = nil
+                ply.GrenadeHands:Remove()
+                ply.GrenadeHands = nil
+            end
+        end
+    end
+    hook.Add("RenderScreenspaceEffects", "Buu_FC3_ThrowingAnimation", Buu_FC3_ThrowingAnimation)
 end
+
+/*-----------------------------
+    Buu_FC3_BindChecks
+    Checks if the player pressed specific binds used by the FC3 SWEPs
+    @Param The player to check
+    @Param The button that was pressed
+-----------------------------*/
+
+local function Buu_FC3_BindChecks(ply, button)
+    local wep = ply:GetActiveWeapon()
+    
+    -- If the player pressed the Grenade button, and they can use Grenades
+    if (button == GetConVar("cl_buu_fc3_grenadebutton"):GetInt() && ply:GetAmmoCount("Grenade") > 0 && (ply.FC3_ThrowState == nil || ply.FC3_ThrowState == THROWSTATE_NONE)) then
+        local throwing = false
+        
+        -- Ensure that the player can use Grenades
+        if (IsValid(wep) && wep.IsBuu342FC3SWEP) then
+            throwing = (!wep:GetBuu_Sprinting() && !wep:GetBuu_NearWall() && !wep:GetBuu_Ironsights() && !wep:GetBuu_Reloading() && wep:GetNextPrimaryFire() < CurTime())
+        elseif (GetConVar("sv_buu_fc3_grenadealways"):GetBool()) then
+            throwing = (wep:GetNextPrimaryFire() < CurTime())
+        end
+        
+        -- If they can, throw the Grenade
+        if (throwing && SERVER) then
+            ply.FC3_ThrowState = THROWSTATE_START
+            ply.FC3_ThrowCooking = true
+            ply.FC3_ThrowTime = CurTime() + THROWTIME_START
+            ply.FC3_ThrowLife = 0
+            if (IsValid(ply:GetActiveWeapon())) then
+                ply:GetActiveWeapon():SetNextPrimaryFire(CurTime() + THROWTIME_START + THROWTIME_PRIME + THROWTIME_COOKING + THROWTIME_THROWING + THROWTIME_THROWN)
+            end
+            
+            -- Network the throw to the client
+            net.Start("Buu_FC3_ClientsideGrenadeThrow")
+                net.WriteBool(ply.FC3_ThrowCooking)
+                net.WriteInt(ply.FC3_ThrowState, 32)
+                net.WriteFloat(ply.FC3_ThrowTime)
+                net.WriteFloat(ply.FC3_ThrowLife)
+            net.Send(ply)
+        end
+    end
+end
+hook.Add("PlayerButtonDown", "Buu_FC3_BindChecks", Buu_FC3_BindChecks)
+
+local function Buu_FC3_BindChecksUp(ply, button)
+    if (button == GetConVar("cl_buu_fc3_grenadebutton"):GetInt()) then
+        if (ply.FC3_ThrowState != nil && ply.FC3_ThrowState > THROWSTATE_NONE) then
+            ply.FC3_ThrowCooking = false
+
+            -- Network the throw to the client
+            net.Start("Buu_FC3_ClientsideGrenadeThrow")
+                net.WriteBool(ply.FC3_ThrowCooking)
+                net.WriteInt(ply.FC3_ThrowState, 32)
+                net.WriteFloat(ply.FC3_ThrowTime)
+                net.WriteFloat(ply.FC3_ThrowLife)
+            net.Send(ply)
+        end
+    end
+end
+hook.Add("PlayerButtonUp", "Buu_FC3_BindChecksUp", Buu_FC3_BindChecksUp)
+
+
+/*-----------------------------
+    Buu_FC3_ThrowNade
+    Throws the Grenade
+    @Param The player that threw the Grenade
+    @Param The move data
+-----------------------------*/
+
+local lastsoundtick = 0
+local function Buu_FC3_ThrowNade(ply, mv)
+
+    local networkchange = false
+
+    if (ply.FC3_ThrowState == THROWSTATE_START && ply.FC3_ThrowTime < CurTime()) then
+        ply.FC3_ThrowState = THROWSTATE_PRIME
+        ply.FC3_ThrowTime = CurTime() + THROWTIME_PRIME
+        ply.FC3_ThrowHappened = false
+        ply:RemoveAmmo(1, "Grenade")
+        networkchange = true
+    end
+
+    if (ply.FC3_ThrowState == THROWSTATE_PRIME && ply.FC3_ThrowTime < CurTime()) then
+        if (ply.FC3_ThrowCooking) then
+            ply.FC3_ThrowState = THROWSTATE_COOKING
+        else
+            ply.FC3_ThrowState = THROWSTATE_THROWING
+            ply.FC3_ThrowTime = CurTime() + THROWTIME_THROWING
+        end
+        ply.FC3_ThrowLife = CurTime() + THROWTIME_COOKING
+        networkchange = true
+    end
+
+    if (ply.FC3_ThrowState != nil && ply.FC3_ThrowState >= THROWSTATE_COOKING && ply.FC3_ThrowState <= THROWSTATE_THROWING) then
+        if (lastsoundtick == nil || math.floor(ply.FC3_ThrowLife-CurTime()/0.4) != lastsoundtick) then
+            ply:EmitSound("FarCry3/weapons/Grenade/active.wav", 40, 100, 1, CHAN_ITEM)
+            lastsoundtick = math.floor(ply.FC3_ThrowLife-CurTime()/0.4)
+        end
+    end
+
+    if (ply.FC3_ThrowState == THROWSTATE_COOKING) then
+
+        if (!ply.FC3_ThrowCooking) then
+            ply.FC3_ThrowState = THROWSTATE_THROWING
+            ply.FC3_ThrowTime = CurTime() + THROWTIME_THROWING
+            networkchange = true
+        end
+        
+        if (ply.FC3_ThrowLife < CurTime()) then
+            -- Explode in the player's hand
+        end
+    end
+
+    if (ply.FC3_ThrowState == THROWSTATE_THROWING && !ply.FC3_ThrowCooking) then
+    
+        -- Reset the timer and play a throwing sound
+        if (ply.FC3_ThrowTime-CurTime() < (THROWTIME_THROWING-THROWTIME_THROW)) then
+            if IsValid(ply:GetActiveWeapon()) then
+                ply:GetActiveWeapon():SetNextPrimaryFire(CurTime() + THROWTIME_THROWING + THROWTIME_THROWN)
+            end
+            
+            -- Throw the Grenade serverside
+            if (SERVER && !ply.FC3_ThrowHappened) then
+                ply.FC3_ThrowHappened = true
+                        
+                -- Create the Grenade
+                local ent = ents.Create("npc_grenade_frag")
+                local pos = ply:GetShootPos()
+                pos = pos + ply:GetForward()*5 
+                pos = pos + ply:GetRight()*(-2)
+                pos = pos + ply:GetUp()*(-4)
+                ent:SetPos(pos)
+                ent:SetAngles(Angle(ply:GetAngles().p, ply:GetAngles().y, 0))
+                ent:SetOwner(ply)
+                ent:Input("SetTimer", ply, ply, tostring(ply.FC3_ThrowLife-CurTime()))
+                ent.Owner = ply
+                ent:Spawn()
+                ent:Activate()
+                 
+                 -- Apply velocity to the Grenade
+                local phys = ent:GetPhysicsObject()
+                local dir = ply:GetAimVector()
+                phys:ApplyForceCenter(dir*1000)
+            end
+            
+        end
+
+        if (ply.FC3_ThrowTime < CurTime()) then
+            ply.FC3_ThrowTime = CurTime() + THROWTIME_THROWN
+            ply.FC3_ThrowState = THROWSTATE_THROWN
+            networkchange = true
+        end
+    end
+
+    if (ply.FC3_ThrowState == THROWSTATE_THROWN && ply.FC3_ThrowTime < CurTime()) then
+        ply.FC3_ThrowState = THROWSTATE_NONE
+        networkchange = true
+    end
+
+    if (networkchange) then
+        net.Start("Buu_FC3_ClientsideGrenadeThrow")
+            net.WriteBool(ply.FC3_ThrowCooking)
+            net.WriteInt(ply.FC3_ThrowState, 32)
+            net.WriteFloat(ply.FC3_ThrowTime)
+            net.WriteFloat(ply.FC3_ThrowLife)
+        net.Send(ply)
+    end
+end
+hook.Add("PlayerTick", "Buu_FC3_ThrowNade", Buu_FC3_ThrowNade)
+
+/*-----------------------------
+    Buu_FC3_ClientsideGrenadeThrow
+    Receives indication that we're throwing a Grenade from the server
+    @Param The length of incoming network data
+    @Param The player to check
+-----------------------------*/
+
+local function Buu_FC3_ClientsideGrenadeThrow(len, ply)
+    local oldstate = LocalPlayer().FC3_ThrowState
+    LocalPlayer().FC3_ThrowCooking = net.ReadBool()
+    LocalPlayer().FC3_ThrowState = net.ReadInt(32)
+    LocalPlayer().FC3_ThrowTime = net.ReadFloat()
+    LocalPlayer().FC3_ThrowLife = net.ReadFloat()
+    if (oldstate != THROWSTATE_START && LocalPlayer().FC3_ThrowState == THROWSTATE_START) then
+        local SoundList = {Sound("FarCry3/weapons/holster1.wav"), Sound("FarCry3/weapons/holster2.wav")}
+        LocalPlayer():EmitSound(SoundList[math.random(1, #SoundList)], 40, 100, 1, CHAN_ITEM)
+    elseif (oldstate != THROWSTATE_PRIME && LocalPlayer().FC3_ThrowState == THROWSTATE_PRIME) then
+        LocalPlayer():EmitSound("Weapon_FC3_Grenade.PullPin", 40, 100, 1, CHAN_ITEM)
+    elseif (oldstate != THROWSTATE_THROWING && LocalPlayer().FC3_ThrowState == THROWSTATE_THROWING) then
+        LocalPlayer():EmitSound("Weapon_FC3_Grenade.Throw", 40, 100, 1, CHAN_ITEM)
+    elseif (oldstate != THROWSTATE_THROWN && LocalPlayer().FC3_ThrowState == THROWSTATE_THROWN) then
+        local SoundList = {Sound("FarCry3/weapons/deploy1.wav"), Sound("FarCry3/weapons/deploy2.wav")}
+        LocalPlayer():EmitSound(SoundList[math.random(1, #SoundList)], 40, 100, 1, CHAN_ITEM)
+    end
+end
+net.Receive("Buu_FC3_ClientsideGrenadeThrow", Buu_FC3_ClientsideGrenadeThrow)
+
+if SERVER then
+util.AddNetworkString("Buu_FC3_ClientsideGrenadeThrow")
+end
+
+
+
+
 
                                                                                  
 function SWEP:GetNPCBurstSettings()

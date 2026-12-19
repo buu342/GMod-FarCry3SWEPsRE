@@ -1,4 +1,5 @@
 local Mat_AmmoBar = Material("vgui/hud/FarCry3/ammobar")
+local Mat_GrenadeIcon = Material("vgui/entities/killicons/weapon_buu_fc3_grenade")
 function FC3HUD()
     if (!GetConVar("cl_buu_fc3_hud"):GetBool()) then return end
     local ply = LocalPlayer()
@@ -72,11 +73,19 @@ function FC3HUD()
                     surface.DrawRect(x+1 + math.Round(w*(1-(clipleft/clipsize))), y+1, math.Round(w*(clipleft/clipsize))-2, h-2)
                 else
                     ammocol = Color(240, 0, 0, math.max(0, 150*math.sin((CurTime()%5*math.pi)*2)))
-                    surface.SetDrawColor(ammocol)
+                    surface.SetDrawColor(ammocol)   
                     surface.DrawRect(x+1, y+1, w-2, h-2)
                 end
             end
         end
+
+        surface.SetFont("DermaLarge")
+        ammoleft = ply:GetAmmoCount("Grenade")
+        textw, texth = surface.GetTextSize(ammoleft)
+        draw.SimpleTextOutlined(ammoleft, "DermaLarge", startx - 16, starty - 34*hratio, Color(255, 255, 255, 255), TEXT_ALIGN_RIGHT, 0, 1, Color(0, 0, 0, 255))
+        surface.SetDrawColor(255, 255, 255, 255)
+        surface.SetMaterial(Mat_GrenadeIcon)
+        surface.DrawTexturedRect(startx - 60*wratio - textw, starty - 41*hratio, 33*wratio, 41*hratio)        
     end
 end
 hook.Add("HUDPaint", "BuuFC3_DrawHUD", FC3HUD)

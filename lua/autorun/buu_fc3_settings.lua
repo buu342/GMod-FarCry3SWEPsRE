@@ -45,8 +45,8 @@ if CLIENT then
                 Command = "cl_buu_fc3_scopehints",
             })
 
+            panel:AddControl( "Numpad", { Label = "Grenade Key", Command = "cl_buu_fc3_grenadebutton", ButtonSize = 22 } )
             /*
-            panel:AddControl( "Numpad", { Label = "Wingstick Key", Command = "cl_buu_rage_wingstickbutton", ButtonSize = 22 } )
             panel:AddControl( "Numpad", { Label = "Ammo Swap Key (Forward)", Command = "cl_buu_rage_ammobutton", ButtonSize = 22 } )
             panel:AddControl( "Numpad", { Label = "Ammo Swap Key (Backward)", Command = "cl_buu_rage_ammobuttonback", ButtonSize = 22 } )
             
@@ -130,6 +130,7 @@ if CLIENT then
                 sv_buu_fc3_nimblefingers  = "0",
                 sv_buu_fc3_nimblehands    = "0",
                 sv_buu_fc3_instantholster = "0",
+                sv_buu_fc3_grenadealways  = "1",
                 sv_buu_fc3_modlimit       = "0",
                 sv_buu_fc3_extramods      = "1",
                 sv_buu_fc3_hl2ammo        = "0",
@@ -155,6 +156,11 @@ if CLIENT then
             panel:AddControl("CheckBox", {
                 Label = "Instant Holster",
                 Command = "sv_buu_fc3_instantholster",
+            })
+            
+            panel:AddControl("CheckBox", {
+                Label = "Allow grenades with all weapons",
+                Command = "sv_buu_fc3_grenadealways",
             })
 
             panel:AddControl("Label", {Text = ""})
@@ -263,6 +269,10 @@ if (!ConVarExists("cl_buu_fc3_scopehints")) then
     CreateClientConVar("cl_buu_fc3_scopehints", '1', true)
 end
 
+if (!ConVarExists("cl_buu_fc3_grenadebutton")) then
+    CreateClientConVar("cl_buu_fc3_grenadebutton", tostring(KEY_G), FCVAR_ARCHIVE)
+end
+
 /*===============================================================
                             Serverside
 ===============================================================*/
@@ -277,6 +287,10 @@ end
 
 if (!ConVarExists("sv_buu_fc3_instantholster")) then
     CreateConVar("sv_buu_fc3_instantholster", '0', FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
+end
+
+if (!ConVarExists("sv_buu_fc3_grenadealways")) then
+    CreateConVar("sv_buu_fc3_grenadealways", '1', FCVAR_ARCHIVE + FCVAR_NOTIFY + FCVAR_REPLICATED)
 end
 
 if (!ConVarExists("sv_buu_fc3_modlimit")) then
