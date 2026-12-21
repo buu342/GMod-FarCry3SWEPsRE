@@ -1482,6 +1482,89 @@ sound.Add(soundData)
 
 
 /*===============================================================================
+                                       PKM
+===============================================================================*/
+//{
+local soundData = {
+    name        = "Weapon_FC3_RPG7.Move1",
+    channel     = CHAN_USER_BASE,
+    volume      = 0.2,
+    soundlevel  = 100,
+    pitchstart  = 100,
+    pitchend    = 100,
+    sound       = "FarCry3/weapons/RPG7/move1.wav"
+}
+sound.Add(soundData)
+
+local soundData = {
+    name        = "Weapon_FC3_RPG7.Move2",
+    channel     = CHAN_USER_BASE+1,
+    volume      = 0.2,
+    soundlevel  = 100,
+    pitchstart  = 100,
+    pitchend    = 100,
+    sound       = "FarCry3/weapons/RPG7/move2.wav"
+}
+sound.Add(soundData)
+
+local soundData = {
+    name        = "Weapon_FC3_RPG7.Move3",
+    channel     = CHAN_USER_BASE,
+    volume      = 0.2,
+    soundlevel  = 100,
+    pitchstart  = 100,
+    pitchend    = 100,
+    sound       = "FarCry3/weapons/RPG7/move3.wav"
+}
+sound.Add(soundData)
+
+local soundData = {
+    name        = "Weapon_FC3_RPG7.Insert1",
+    channel     = CHAN_USER_BASE,
+    volume      = 0.2,
+    soundlevel  = 100,
+    pitchstart  = 100,
+    pitchend    = 100,
+    sound       = "FarCry3/weapons/RPG7/insert1.wav"
+}
+sound.Add(soundData)
+
+local soundData = {
+    name        = "Weapon_FC3_RPG7.Insert2",
+    channel     = CHAN_USER_BASE+1,
+    volume      = 0.2,
+    soundlevel  = 100,
+    pitchstart  = 100,
+    pitchend    = 100,
+    sound       = "FarCry3/weapons/RPG7/insert2.wav"
+}
+sound.Add(soundData)
+
+local soundData = {
+    name        = "Weapon_FC3_RPG7.Push",
+    channel     = CHAN_USER_BASE,
+    volume      = 0.2,
+    soundlevel  = 100,
+    pitchstart  = 100,
+    pitchend    = 100,
+    sound       = "FarCry3/weapons/RPG7/push.wav"
+}
+sound.Add(soundData)
+
+local soundData = {
+    name        = "Weapon_FC3_RPG7.Lock",
+    channel     = CHAN_USER_BASE+1,
+    volume      = 0.2,
+    soundlevel  = 100,
+    pitchstart  = 100,
+    pitchend    = 100,
+    sound       = "FarCry3/weapons/RPG7/lock.wav"
+}
+sound.Add(soundData)
+//}
+
+
+/*===============================================================================
                                     Skorpion
 ===============================================================================*/
 //{

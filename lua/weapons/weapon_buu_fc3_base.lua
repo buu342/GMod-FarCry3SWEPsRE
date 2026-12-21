@@ -9,7 +9,6 @@ https://github.com/buu342/GMod-FarCry3SWEPsRE
 /*------------------------------------------------------------
 TODO:
     CODE BUGS
-        - Scope texture sometimes blinks
         - Reloading while ironsighting should work
         - 3D Scope needs 2 balls
             - Review all scope pos and sizes
@@ -67,6 +66,7 @@ SWEP.HolsterAnimEmpty      = ACT_VM_HOLSTER_EMPTY
 SWEP.TwitchAnim            = ACT_VM_IDLE
 SWEP.TwitchAnimEmpty       = ACT_VM_IDLE_EMPTY
 SWEP.TwitchAnimIron        = -1
+SWEP.TwitchAnimIronEmpty   = -1
 
 SWEP.MuzzleEffect                   = "buu_fc3_muzzle"
 SWEP.MuzzleEffectS                  = "buu_fc3_muzzle_silenced"
@@ -108,6 +108,25 @@ SWEP.ModMenu_Ang  = Angle(20, 90, 0) -- Mod menu model preview angle
 SWEP.ModMenu_Zoom = 0.60             -- Mod menu model preview zoom (works backwards)
 
 SWEP.FireModes = nil -- Table of weapon firemodes
+
+SWEP.HUDAmmoCount        = ""
+SWEP.HUDAmmoCountBack    = ""
+SWEP.HUDAmmoCountMat     = nil
+SWEP.HUDAmmoCountBackMat = nil
+
+local THROWSTATE_NONE     = 0
+local THROWSTATE_START    = 1
+local THROWSTATE_PRIME    = 2
+local THROWSTATE_COOKING  = 3
+local THROWSTATE_THROWING = 4
+local THROWSTATE_THROWN   = 5
+
+local THROWTIME_START     = 0.3
+local THROWTIME_PRIME     = 0.4333
+local THROWTIME_COOKING   = 3
+local THROWTIME_THROWING  = 0.5
+local THROWTIME_THROW     = 0.1333 -- When the throw happens in the animation
+local THROWTIME_THROWN    = 0.3
 
 
 /*-----------------------------
@@ -307,7 +326,11 @@ function SWEP:HandleIdle()
             if (self:GetBuu_FC3_NextTwitch() < CurTime()) then
                 if (self:GetBuu_FC3_NextTwitch() != 0) then
                     if (self.TwitchAnimEmpty != -1 && self:Clip1() == 0) then
-                        self:SendWeaponAnim(self.TwitchAnimEmpty)
+                        if (self.TwitchAnimIronEmpty != -1 && self:GetBuu_Ironsights()) then
+                            self:SendWeaponAnim(self.TwitchAnimIronEmpty)
+                        else
+                            self:SendWeaponAnim(self.TwitchAnimEmpty)
+                        end
                     else
                         if (self.TwitchAnimIron != -1 && self:GetBuu_Ironsights()) then
                             self:SendWeaponAnim(self.TwitchAnimIron)
@@ -755,22 +778,40 @@ end
 -----------------------------*/
 
 function SWEP:DrawWorldModel(flags)
-    if (self.WorldMagBodygroup != -1) then
-        if (self.reloadstart == nil) then
-            self.reloadstart = 0
+
+    if (IsValid(self.Owner) && self.Owner:IsPlayer() && self.Owner.FC3_ThrowState != THROWSTATE_NONE) then
+        if (self.Owner.FC3_ThrowState != nil && self.Owner.FC3_ThrowState < THROWSTATE_THROWING) then
+            local boneid = self.Owner:LookupBone("ValveBiped.Bip01_R_Hand")
+            if !boneid then return end
+
+            local matrix = self.Owner:GetBoneMatrix(boneid)
+            if !matrix then return end
+
+            mdl = ClientsideModel("models/weapons/FarCry3/w_grenade.mdl")
+            mdl:SetParent(self.Owner)
+            mdl:AddEffects(EF_BONEMERGE)
+            mdl:DrawModel()
+            mdl:Remove()
         end
-        if (!self:GetBuu_Reloading()) then
-            self.reloadstart = CurTime()
-        end
-        if (self:GetBuu_ReloadAmmoTime() > CurTime()) then
-            if (self.reloadstart < CurTime() && self.reloadstart+self.MagDropTime < CurTime()) then
-                self:SetBodygroup(self.WorldMagBodygroup, 1)
+    else
+        if (self.WorldMagBodygroup != -1) then
+            if (self.reloadstart == nil) then
+                self.reloadstart = 0
             end
-        else
-            self:SetBodygroup(self.WorldMagBodygroup, 0)
+            if (!self:GetBuu_Reloading()) then
+                self.reloadstart = CurTime()
+            end
+            if (self:GetBuu_ReloadAmmoTime() > CurTime()) then
+                if (self.reloadstart < CurTime() && self.reloadstart+self.MagDropTime < CurTime()) then
+                    self:SetBodygroup(self.WorldMagBodygroup, 1)
+                end
+            else
+                self:SetBodygroup(self.WorldMagBodygroup, 0)
+            end
         end
+        self:DrawModel(flags)
     end
-    self:DrawModel(flags)
+
 end
 
 
@@ -918,7 +959,7 @@ end
 
 hook.Add("PlayerCanPickupWeapon", "BuuFC3_PickupWeapons", function(ply, weapon)
     if (weapon.IsBuu342FC3SWEP) then
-        local groundgun = weapon:GetCreationTime() < CurTime()
+        local groundgun = weapon:GetCreationTime()+0.1 < CurTime()
 
         if (groundgun) then
             local ammotype = weapon:GetPrimaryAmmoType()
@@ -939,20 +980,6 @@ end)
 
 
 
-
-local THROWSTATE_NONE     = 0
-local THROWSTATE_START    = 1
-local THROWSTATE_PRIME    = 2
-local THROWSTATE_COOKING  = 3
-local THROWSTATE_THROWING = 4
-local THROWSTATE_THROWN   = 5
-
-local THROWTIME_START     = 0.3
-local THROWTIME_PRIME     = 0.4333
-local THROWTIME_COOKING   = 3
-local THROWTIME_THROWING  = 0.5
-local THROWTIME_THROW     = 0.1333 -- When the throw happens in the animation
-local THROWTIME_THROWN    = 0.3
 
 if CLIENT then
     hook.Add("PostDrawOpaqueRenderables", "BuuFC3_Scope3D", function(depth, skybox)
@@ -1113,8 +1140,12 @@ if CLIENT then
         if (LocalPlayer().FC3_ThrowState != nil && LocalPlayer().FC3_ThrowState >= THROWSTATE_START) then
             -- Calculate how much change to make
             local change = 1
+            local mult = 1
             if (LocalPlayer().FC3_ThrowState == THROWSTATE_START) then
                 change = 1-(LocalPlayer().FC3_ThrowTime - CurTime())/THROWTIME_START
+            elseif (LocalPlayer().FC3_ThrowState < THROWSTATE_THROWN) then
+                change = 1
+                mult = 2
             elseif (LocalPlayer().FC3_ThrowState == THROWSTATE_THROWN) then
                 change = (LocalPlayer().FC3_ThrowTime - CurTime())/THROWTIME_THROWN
             end
@@ -1123,7 +1154,7 @@ if CLIENT then
                 change = 0
             end
             local newpos = pos + Vector(0,0,math.sin(change*2)*2)
-            local newang = ang + Angle(math.sin(change)*30,0,0)
+            local newang = ang + Angle(math.sin(change)*30,0,0)*mult
             
             -- Rotate the viewmodel
             if (weapons.IsBasedOn(wep:GetClass(), "mg_base")) then -- Workaround for Mushroom Guy's Modern Warfare Base
@@ -1151,7 +1182,8 @@ if CLIENT then
 
             -- Create a 3D camera, and iterate through all the entities
             cam.Start3D(EyePos(), EyeAngles(), 50) 
-                for k, v in pairs(ents.GetAll()) do 
+            cam.IgnoreZ(true)
+                for k, v in pairs(ents.GetAll()) do
                 
                     -- If we found our viewmodel
                     if (v:GetClass() == "viewmodel") then
@@ -1206,7 +1238,8 @@ if CLIENT then
                         ply.GrenadeHands:DrawModel()
                         ply.GrenadeHands:SetNoDraw(true)
                     end
-                end 
+                end
+            cam.IgnoreZ(false)
             cam.End3D() 
         end
         
@@ -1260,6 +1293,7 @@ local function Buu_FC3_BindChecks(ply, button)
                 net.WriteInt(ply.FC3_ThrowState, 32)
                 net.WriteFloat(ply.FC3_ThrowTime)
                 net.WriteFloat(ply.FC3_ThrowLife)
+                net.WriteBool(ply.FC3_ThrowHappened)
             net.Send(ply)
         end
     end
@@ -1277,6 +1311,7 @@ local function Buu_FC3_BindChecksUp(ply, button)
                 net.WriteInt(ply.FC3_ThrowState, 32)
                 net.WriteFloat(ply.FC3_ThrowTime)
                 net.WriteFloat(ply.FC3_ThrowLife)
+                net.WriteBool(ply.FC3_ThrowHappened)
             net.Send(ply)
         end
     end
@@ -1316,9 +1351,9 @@ local function Buu_FC3_ThrowNade(ply, mv)
     end
 
     if (ply.FC3_ThrowState != nil && ply.FC3_ThrowState >= THROWSTATE_COOKING && ply.FC3_ThrowState <= THROWSTATE_THROWING) then
-        if (lastsoundtick == nil || math.floor(ply.FC3_ThrowLife-CurTime()/0.4) != lastsoundtick) then
+        if (lastsoundtick == nil || math.floor(CurTime()/0.35) != lastsoundtick) then
             ply:EmitSound("FarCry3/weapons/Grenade/active.wav", 40, 100, 1, CHAN_ITEM)
-            lastsoundtick = math.floor(ply.FC3_ThrowLife-CurTime()/0.4)
+            lastsoundtick = math.floor(CurTime()/0.35)
         end
     end
 
@@ -1327,6 +1362,7 @@ local function Buu_FC3_ThrowNade(ply, mv)
         if (!ply.FC3_ThrowCooking) then
             ply.FC3_ThrowState = THROWSTATE_THROWING
             ply.FC3_ThrowTime = CurTime() + THROWTIME_THROWING
+            ply:SetAnimation(PLAYER_ATTACK1)
             networkchange = true
         end
         
@@ -1348,7 +1384,7 @@ local function Buu_FC3_ThrowNade(ply, mv)
                 ply.FC3_ThrowHappened = true
                         
                 -- Create the Grenade
-                local ent = ents.Create("npc_grenade_frag")
+                local ent = ents.Create("ent_buu_fc3_grenade_thrown")
                 local pos = ply:GetShootPos()
                 pos = pos + ply:GetForward()*5 
                 pos = pos + ply:GetRight()*(-2)
@@ -1356,7 +1392,7 @@ local function Buu_FC3_ThrowNade(ply, mv)
                 ent:SetPos(pos)
                 ent:SetAngles(Angle(ply:GetAngles().p, ply:GetAngles().y, 0))
                 ent:SetOwner(ply)
-                ent:Input("SetTimer", ply, ply, tostring(ply.FC3_ThrowLife-CurTime()))
+                ent.Fuse = ply.FC3_ThrowLife-CurTime()
                 ent.Owner = ply
                 ent:Spawn()
                 ent:Activate()
@@ -1364,7 +1400,7 @@ local function Buu_FC3_ThrowNade(ply, mv)
                  -- Apply velocity to the Grenade
                 local phys = ent:GetPhysicsObject()
                 local dir = ply:GetAimVector()
-                phys:ApplyForceCenter(dir*1000)
+                phys:ApplyForceCenter(dir*6000)
             end
             
         end
@@ -1387,10 +1423,12 @@ local function Buu_FC3_ThrowNade(ply, mv)
             net.WriteInt(ply.FC3_ThrowState, 32)
             net.WriteFloat(ply.FC3_ThrowTime)
             net.WriteFloat(ply.FC3_ThrowLife)
+            net.WriteBool(ply.FC3_ThrowHappened)
         net.Send(ply)
     end
 end
 hook.Add("PlayerTick", "Buu_FC3_ThrowNade", Buu_FC3_ThrowNade)
+
 
 /*-----------------------------
     Buu_FC3_ClientsideGrenadeThrow
@@ -1405,6 +1443,7 @@ local function Buu_FC3_ClientsideGrenadeThrow(len, ply)
     LocalPlayer().FC3_ThrowState = net.ReadInt(32)
     LocalPlayer().FC3_ThrowTime = net.ReadFloat()
     LocalPlayer().FC3_ThrowLife = net.ReadFloat()
+    LocalPlayer().FC3_ThrowHappened = net.ReadBool()
     if (oldstate != THROWSTATE_START && LocalPlayer().FC3_ThrowState == THROWSTATE_START) then
         local SoundList = {Sound("FarCry3/weapons/holster1.wav"), Sound("FarCry3/weapons/holster2.wav")}
         LocalPlayer():EmitSound(SoundList[math.random(1, #SoundList)], 40, 100, 1, CHAN_ITEM)
@@ -1412,7 +1451,8 @@ local function Buu_FC3_ClientsideGrenadeThrow(len, ply)
         LocalPlayer():EmitSound("Weapon_FC3_Grenade.PullPin", 40, 100, 1, CHAN_ITEM)
     elseif (oldstate != THROWSTATE_THROWING && LocalPlayer().FC3_ThrowState == THROWSTATE_THROWING) then
         LocalPlayer():EmitSound("Weapon_FC3_Grenade.Throw", 40, 100, 1, CHAN_ITEM)
-    elseif (oldstate != THROWSTATE_THROWN && LocalPlayer().FC3_ThrowState == THROWSTATE_THROWN) then
+        LocalPlayer():SetAnimation(PLAYER_ATTACK1)
+    elseif (oldstate != THROWSTATE_THROWN && LocalPlayer().FC3_ThrowState == THROWSTATE_THROWN && !LocalPlayer().FC3_ThrowHappened) then
         local SoundList = {Sound("FarCry3/weapons/deploy1.wav"), Sound("FarCry3/weapons/deploy2.wav")}
         LocalPlayer():EmitSound(SoundList[math.random(1, #SoundList)], 40, 100, 1, CHAN_ITEM)
     end
@@ -1423,8 +1463,13 @@ if SERVER then
 util.AddNetworkString("Buu_FC3_ClientsideGrenadeThrow")
 end
 
-
-
+function SWEP:HandleHoldtypes(anim)
+    BaseClass.HandleHoldtypes(self, anim)
+    if (IsValid(self.Owner) && self.Owner:IsPlayer() && self.Owner.FC3_ThrowState != THROWSTATE_NONE) then
+        self:SetHoldType("grenade")
+        self:SetWeaponHoldType(self:GetHoldType())
+    end
+end
 
 
                                                                                  
