@@ -18,6 +18,7 @@ TODO:
         - Context menu prevent shoot when open (becomes impossible to click)
         - Remove $surfaceprop from everything
         - Finger visible through MS16 during nearwall
+        - Go through all viewmodels and check with the idle anim when shooting + iron shooting
     FEATURES
         - Z93 Muzzle Break Attachment
         - Modify paintjob system for selecting specific skins and/or functions (then make dlc sniper)
@@ -39,7 +40,6 @@ TODO:
         - Close left hand on MP5 to hide the gap
         - Check left thumb bend on all viewmodels
         - Better sprint in and out anim for pistols
-        - Double check ironshight shoot animations along with idle, needs StudioMDL++ December Build
 ------------------------------------------------------------*/
 
 AddCSLuaFile()
@@ -318,7 +318,7 @@ end
     HandleIdle
     Handles going into idle state
 -----------------------------*/
-/*
+
 function SWEP:HandleIdle()
 
     if (self.TwitchAnim != -1) then
@@ -349,7 +349,6 @@ function SWEP:HandleIdle()
 
     BaseClass.HandleIdle(self)
 end
-*/
 
 
 /*-----------------------------
@@ -955,6 +954,9 @@ function SWEP:DrawScope()
     if (!GetConVar("cl_buu_fc3_3dscope"):GetBool()) then
         BaseClass.DrawScope(self)
     end
+
+    surface.SetDrawColor(255, 255, 255, 255)
+    surface.DrawRect(ScrW()/2-2, ScrH()/2-2, 4, 4)
 end
 
 hook.Add("PlayerCanPickupWeapon", "BuuFC3_PickupWeapons", function(ply, weapon)
@@ -1045,54 +1047,16 @@ if CLIENT then
                 0.1,
                 10
             )
-
                 cam.IgnoreZ(true)
-
                     mdl:SetPos(eyePos - eyeAng:Forward() * wep.Scope3DZoom
                         + eyeAng:Forward()*wep.Scope3DPos.x
                         + eyeAng:Right()*wep.Scope3DPos.y
                         + eyeAng:Up()*wep.Scope3DPos.z
                     )
                     mdl:SetAngles(eyeAng)
-
                     mdl:SetupBones()
-
-                    -- Because of how MDL files are compiled, there seems to be some precision loss.
-                    -- And since the scope model is super close to the screen, jitter becomes super
-                    -- visible. This block of code smoothly translates the SCOPE_HI bone used in the
-                    -- 3D scopes to the final position.
-                    local startCycle = 0.8
-                    local endCycle = 0.99
-                    local cycle = mdl:GetCycle()
-                    if cycle >= startCycle and cycle <= endCycle then
-                        local bone = mdl:LookupBone("SCOPE_HI")
-                        local from = mdl:GetBoneMatrix(bone)
-                        local fromPos, fromAng = from:GetTranslation(), from:GetAngles()
-
-                        mdl:SetCycle(1)
-                        mdl:InvalidateBoneCache()
-                        mdl:SetupBones()
-
-                        local target = mdl:GetBoneMatrix(bone)
-                        local targetPos, targetAng = target:GetTranslation(), target:GetAngles()
-
-                        mdl:SetCycle(cycle)
-                        mdl:InvalidateBoneCache()
-                        mdl:SetupBones()
-
-                        local t = (cycle - startCycle) / (endCycle - startCycle)
-                        local result = mdl:GetBoneMatrix(bone)
-                        result:SetTranslation(LerpVector(t, fromPos, targetPos))
-                        result:SetAngles(LerpAngle(t, fromAng, targetAng))
-                        mdl:SetBoneMatrix(bone, result)
-                    elseif cycle > endCycle and cycle < 1 then
-                        mdl:SetCycle(1)
-                        mdl:InvalidateBoneCache()
-                        mdl:SetupBones()
-                    end
                     mdl:SetSkin(wep.SniperSkin or 0)
                     mdl:DrawModel()
-
                 cam.IgnoreZ(false)
 
             cam.End3D()
