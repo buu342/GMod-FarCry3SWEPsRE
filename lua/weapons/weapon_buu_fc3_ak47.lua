@@ -141,8 +141,8 @@ SWEP.Mods    = {
             dotmat    = Material("models/FarCry3/weapons/common/Sight_03"),
             dotsize   = 100,
             scopesize = 0.39,
-            scopepos  = Vector(0, 1, 1.38),
-            scopebox  = Vector(1.5, 1, 1),
+            scopepos  = Vector(0.000, 1.000, 1.328),
+            scopebox  = Vector(1.500, 1.000, 1.145),
             extramod  = true
         },
         ["Reflex Sight"] = {
@@ -153,8 +153,8 @@ SWEP.Mods    = {
             ironfov   = 60,
             dotmat    = Material("models/FarCry3/weapons/common/Sight_02"),
             dotsize   = 150,
-            scopesize = 0.49,
-            scopepos  = Vector(0, 1, 1.37),
+            scopesize = 0.556,
+            scopepos  = Vector(0.000, 0.213, 1.339),
             extramod  = true
         },
         ["Optical Sight"] = {
@@ -165,8 +165,8 @@ SWEP.Mods    = {
             ironfov   = 55,
             dotmat    = Material("models/FarCry3/weapons/common/Sight_04"),
             dotsize   = 100,
-            scopesize = 0.5,
-            scopepos  = Vector(0, 1, 1.29),
+            scopesize = 0.4,
+            scopepos  = Vector(0.000, 1.000, 1.252),
             extramod  = true
         },
         ["Marksman Sight"] = {
@@ -177,8 +177,8 @@ SWEP.Mods    = {
             ironfov   = 55,
             dotmat    = Material("models/FarCry3/weapons/common/Sight_01"),
             dotsize   = 100,
-            scopesize = 0.48,
-            scopepos  = Vector(0, 0, 1.38),
+            scopesize = 0.3,
+            scopepos  = Vector(0.011, -0.090, 1.330),
             extramod  = true
         }
     }

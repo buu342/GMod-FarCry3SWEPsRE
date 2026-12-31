@@ -71,14 +71,14 @@ function ENT:Explode(hitpos, hitnormal)
 
     -- Create explosion damage
     local dmg = DamageInfo()
-    dmg:SetDamage(200)
-    dmg:SetMaxDamage(200)
+    dmg:SetDamage(250)
+    dmg:SetMaxDamage(250)
     dmg:SetDamageType(bit.bor(DMG_BLAST, DMG_AIRBOAT))
     dmg:SetAttacker(self.Owner)
     dmg:SetInflictor(self.Inflictor)
     dmg:SetDamagePosition(hitpos)
     dmg:SetDamageForce(self:GetForward() * 50000)
-    util.BlastDamageInfo(dmg, self:GetPos(), 300)
+    util.BlastDamageInfo(dmg, self:GetPos(), 250)
 
     -- Particle effect
     local effectdata = EffectData()
@@ -90,7 +90,7 @@ function ENT:Explode(hitpos, hitnormal)
     shake:SetOwner(self.Owner)
     shake:SetPos(hitpos)
     shake:SetKeyValue("amplitude", "16")
-    shake:SetKeyValue("radius", "300")
+    shake:SetKeyValue("radius", "250")
     shake:SetKeyValue("duration", "2.5")
     shake:SetKeyValue("frequency", "255")
     shake:SetKeyValue("spawnflags", "28")
@@ -125,14 +125,11 @@ function ENT:Think()
             filter = {self, self.Owner},
             mask = MASK_SHOT
         })
-        if (trace.Hit && IsValid(trace.Entity)) then
-            if (trace.Entity:GetClass() == "npc_combinegunship" || trace.Entity:GetClass() == "npc_strider") then
-                self:Explode(trace.HitPos, trace.HitNormal, trace.Entity)
-                return
-            elseif (!trace.HitSky) then
-                self:Remove()
-                return
-            end
+        if (trace.HitSky) then
+            self:Remove()
+            return
+        elseif (trace.Hit && IsValid(trace.Entity) && (trace.Entity:IsPlayer() || trace.Entity:IsNPC() || trace.Entity:GetPhysicsObject())) then
+            self:Explode(trace.HitPos, trace.HitNormal)
         end
     end
 

@@ -80,6 +80,8 @@ SWEP.Primary.Ammo        = "smg1"
 SWEP.MuzzleEffectScale = 1.2
 
 SWEP.IronsightSound = 2
+SWEP.DrawSound      = { Sound("FarCry3/weapons/deploy_smg1.wav"), Sound("FarCry3/weapons/deploy_smg2.wav") }
+SWEP.HolsterSound   = { Sound("FarCry3/weapons/holster_smg1.wav"), Sound("FarCry3/weapons/holster_smg2.wav") }
 
 SWEP.IronSightsPos = Vector(-3.421, -7.969, 0.898)
 SWEP.IronSightsAng = Vector(-0.626, -0.139, -2.839)

@@ -102,9 +102,9 @@ SWEP.MagDropTime       = 0.4
 SWEP.MagEmptyBodygroup = 1
 SWEP.WorldMagBodygroup = 3
 
-SWEP.ModMenu_Pos  = Vector(0, -0.5, 0)
+SWEP.ModMenu_Pos  = Vector(0, -3, 0)
 SWEP.ModMenu_Ang  = Angle(20, 90, 0)
-SWEP.ModMenu_Zoom = 0.7
+SWEP.ModMenu_Zoom = 0.5
 
 SWEP.MaxMods = 1
 SWEP.Mods    = {
@@ -113,7 +113,7 @@ SWEP.Mods    = {
             icon       = "vgui/icons/FarCry3/attachments/supressor.png",
             bodygroup  = {group = 1, sub = 1},
             silencer   = true,
-            menuoffset = Vector(0, 4.5, 0),
+            menuoffset = Vector(-5, 4, 0),
             extramod  = true
         }
     },

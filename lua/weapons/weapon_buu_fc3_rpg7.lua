@@ -49,11 +49,16 @@ SWEP.CrosshairGap     = 1.1
 SWEP.CrosshairMove    = 5
 SWEP.PlayFullIronAnim = true
 
-SWEP.IronSightsPos = Vector(-0.015, 1.629, -0.12)
-SWEP.IronSightsAng = Vector(0.14, -0.071, 0)
+SWEP.BuuSwayScale = 200
+
+SWEP.IronSightsPos = Vector(-0.06, 1.82, -0.12)
+SWEP.IronSightsAng = Vector(0.07, -0.002, 0)
 
 SWEP.RunArmPos   = Vector(0.25, 5.868, 0.162)
-SWEP.RunArmAngle = Vector(-15.105, 1.363, 0)
+SWEP.RunArmAngle = Vector(-18.612, 1.363, 0)
+
+SWEP.CrouchPos = Vector(-0.4, -1, 0.2)
+SWEP.CrouchAng = Vector(0, 0, 0)
 
 SWEP.ReloadAmmoTime      = 0.7
 

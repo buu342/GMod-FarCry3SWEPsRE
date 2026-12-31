@@ -85,11 +85,13 @@ SWEP.Primary.Ammo        = "smg1"
 SWEP.MuzzleEffectScale = 1
 
 SWEP.IronsightSound = 2
+SWEP.DrawSound      = { Sound("FarCry3/weapons/deploy_smg1.wav"), Sound("FarCry3/weapons/deploy_smg2.wav") }
+SWEP.HolsterSound   = { Sound("FarCry3/weapons/holster_smg1.wav"), Sound("FarCry3/weapons/holster_smg2.wav") }
 
 SWEP.IronSightsPos = Vector(-6.167, 4.809, 0.8)
 SWEP.IronSightsAng = Vector(0.589, -0.301, -2.392)
 
-SWEP.IronSightsShootPos = Vector(-5.815, 0, 0.5)
+SWEP.IronSightsShootPos = Vector(-6.167, 0, 0.8)
 SWEP.IronSightsShootAng = Vector(0.68, -0.352, -2.391)
 
 SWEP.RunArmPos = Vector(0.72, -11.789, -19.337)
@@ -98,12 +100,12 @@ SWEP.RunArmAngle = Vector(70, -13.391, -3.793)
 SWEP.ReloadAmmoTime      = 0.73
 SWEP.ReloadAmmoTimeEmpty = 0.85
 
-SWEP.SprintAnimStart       = ACT_VM_HOLSTER
-SWEP.SprintAnimStartEmpty  = ACT_VM_HOLSTER_EMPTY
-SWEP.SprintAnim            = ACT_VM_SPRINT_IDLE
-SWEP.SprintAnimEmpty       = ACT_VM_SPRINT_LEAVE
-SWEP.SprintAnimEnd         = ACT_VM_DRAW
-SWEP.SprintAnimEndEmpty    = ACT_VM_DRAW_EMPTY
+SWEP.SprintAnimStart      = ACT_VM_UNDEPLOY
+SWEP.SprintAnimStartEmpty = ACT_VM_UNDEPLOY_EMPTY
+SWEP.SprintAnim           = ACT_VM_SPRINT_IDLE
+SWEP.SprintAnimEmpty      = ACT_VM_SPRINT_LEAVE
+SWEP.SprintAnimEnd        = ACT_VM_DEPLOY
+SWEP.SprintAnimEndEmpty   = ACT_VM_DEPLOY_EMPTY
 
 SWEP.ThirdPersonShell  = "ShellEject"
 SWEP.MagModel          = "models/weapons/FarCry3/w_skorpion_mag.mdl"

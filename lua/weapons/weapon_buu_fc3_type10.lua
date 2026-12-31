@@ -65,14 +65,9 @@ SWEP.ReloadAmmoTime      = 0.9
 SWEP.Primary.AnimEmpty     = -1
 SWEP.Primary.AnimIronEmpty = -1
 SWEP.ReloadAnimEmpty       = -1
-SWEP.ReloadIronAnim        = ACT_VM_RELOAD_END
-SWEP.ReloadIronAnimEmpty   = ACT_VM_RELOAD_END_EMPTY
-SWEP.SprintAnimStart       = ACT_VM_HOLSTER
-SWEP.SprintAnimStartEmpty  = ACT_VM_HOLSTER_EMPTY
+SWEP.SprintAnimStart       = ACT_VM_UNDEPLOY
 SWEP.SprintAnim            = ACT_VM_SPRINT_IDLE
-SWEP.SprintAnimEmpty       = ACT_VM_SPRINT_LEAVE
-SWEP.SprintAnimEnd         = ACT_VM_DRAW
-SWEP.SprintAnimEndEmpty    = ACT_VM_DRAW_EMPTY
+SWEP.SprintAnimEnd         = ACT_VM_DEPLOY
 
 SWEP.ModMenu_Pos  = Vector(-2, -0.1, 0)
 SWEP.ModMenu_Zoom = 0.5

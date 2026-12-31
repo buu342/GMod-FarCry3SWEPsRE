@@ -60,8 +60,8 @@ SWEP.CrosshairType   = 2
 SWEP.IronsightReload = true
 SWEP.PistolSprint    = true
 
-SWEP.IronSightsPos = Vector(-4.466, 8.621, 2.21)
-SWEP.IronSightsAng = Vector(0.36, -0.22, -6.296)
+SWEP.IronSightsPos = Vector(-4.47, 8.621, 2.23)
+SWEP.IronSightsAng = Vector(0.31, -0.235, -6.297)
 
 SWEP.RunArmPos   = Vector(-0.463, -13.658, -18.566)
 SWEP.RunArmAngle = Vector(70, -14.403, -3.793)
@@ -71,12 +71,12 @@ SWEP.ReloadAmmoTimeEmpty = 0.85
 
 SWEP.ReloadIronAnim       = ACT_VM_RELOAD_END
 SWEP.ReloadIronAnimEmpty  = ACT_VM_RELOAD_END_EMPTY
-SWEP.SprintAnimStart      = ACT_VM_HOLSTER
-SWEP.SprintAnimStartEmpty = ACT_VM_HOLSTER_EMPTY
+SWEP.SprintAnimStart      = ACT_VM_UNDEPLOY
+SWEP.SprintAnimStartEmpty = ACT_VM_UNDEPLOY_EMPTY
 SWEP.SprintAnim           = ACT_VM_SPRINT_IDLE
 SWEP.SprintAnimEmpty      = ACT_VM_SPRINT_LEAVE
-SWEP.SprintAnimEnd        = ACT_VM_DRAW
-SWEP.SprintAnimEndEmpty   = ACT_VM_DRAW_EMPTY
+SWEP.SprintAnimEnd        = ACT_VM_DEPLOY
+SWEP.SprintAnimEndEmpty   = ACT_VM_DEPLOY_EMPTY
 
 SWEP.ThirdPersonShell  = "ShellEject"
 SWEP.MagModel          = "models/weapons/FarCry3/w_6p9_mag.mdl"

@@ -9,17 +9,19 @@ https://github.com/buu342/GMod-FarCry3SWEPsRE
 /*------------------------------------------------------------
 TODO:
     CODE BUGS
+        - Fix return on hooks
         - Reloading while ironsighting should work
         - 3D Scope needs 2 balls
             - Review all scope pos and sizes
-        - Sprint animation spamming shift, skips draw anim
+        - Sprint animation while holding iron
         - Fix weapon equip taking a while to add bodygroups and skins
         - Spawned/dropped guns should have paintjobs and mods on the worldmodel
         - Context menu prevent shoot when open (becomes impossible to click)
         - Remove $surfaceprop from everything
-        - Finger visible through MS16 during nearwall
-        - Go through all viewmodels and check with the idle anim when shooting + iron shooting
+        - HL2 Grab support
     FEATURES
+        - Muzzleflash Heatwave client option
+        - Rifle Muzzleflash
         - Z93 Muzzle Break Attachment
         - Modify paintjob system for selecting specific skins and/or functions (then make dlc sniper)
         - Add a function for people to register custom paintjobs
@@ -75,8 +77,8 @@ SWEP.MuzzleEffectScale              = 2
 SWEP.MuzzleEffectAttachment         = 1
 SWEP.MuzzleEffectAttachmentSilenced = 3
 
-SWEP.DrawSound         = { Sound("FarCry3/weapons/deploy1.wav"), Sound("FarCry3/weapons/deploy2.wav") }
-SWEP.HolsterSound      = { Sound("FarCry3/weapons/holster1.wav"), Sound("FarCry3/weapons/holster2.wav") }
+SWEP.DrawSound         = { Sound("FarCry3/weapons/deploy_rifle1.wav"), Sound("FarCry3/weapons/deploy_rifle2.wav") }
+SWEP.HolsterSound      = { Sound("FarCry3/weapons/holster_rifle1.wav"), Sound("FarCry3/weapons/holster_rifle2.wav") }
 SWEP.LowAmmoClickSound = Sound("FarCry3/weapons/lowammo.wav") 
 SWEP.NoAmmoClickSound  = { Sound("FarCry3/weapons/noammo1.wav"), Sound("FarCry3/weapons/noammo2.wav"), Sound("FarCry3/weapons/noammo3.wav") }
 
@@ -327,15 +329,15 @@ function SWEP:HandleIdle()
                 if (self:GetBuu_FC3_NextTwitch() != 0) then
                     if (self.TwitchAnimEmpty != -1 && self:Clip1() == 0) then
                         if (self.TwitchAnimIronEmpty != -1 && self:GetBuu_Ironsights()) then
-                            self:SendWeaponAnim(self.TwitchAnimIronEmpty)
+                            self:PlayViewmodelAnim(self.TwitchAnimIronEmpty)
                         else
-                            self:SendWeaponAnim(self.TwitchAnimEmpty)
+                            self:PlayViewmodelAnim(self.TwitchAnimEmpty)
                         end
                     else
                         if (self.TwitchAnimIron != -1 && self:GetBuu_Ironsights()) then
-                            self:SendWeaponAnim(self.TwitchAnimIron)
+                            self:PlayViewmodelAnim(self.TwitchAnimIron)
                         else
-                            self:SendWeaponAnim(self.TwitchAnim)
+                            self:PlayViewmodelAnim(self.TwitchAnim)
                         end
                     end
                 end
@@ -761,11 +763,13 @@ end
 -----------------------------*/
 
 function SWEP:SetPaintJob(paint)
-    if (!IsValid(self) && !IsValid(self.Owner)) then return end
+    if (!IsValid(self) || !IsValid(self.Owner)) then return end
     if (self.PaintJobs != nil && !BuuFC3_PlayerOwnsPaintJob(self.Owner, self, self.PaintJobs[paint])) then return end
     self:SetBuu_FC3_PaintJob(paint)
     self:SetSkin(paint)
-    self.Owner:GetViewModel():SetSkin(paint)
+    if (self.Owner:IsPlayer() && IsValid(self.Owner:GetViewModel())) then
+        self.Owner:GetViewModel():SetSkin(paint)
+    end
 end
 
 
@@ -895,7 +899,11 @@ function SWEP:MuzzleFlashEffect(attachment)
         fx:SetStart(attachment.Pos)
         fx:SetNormal(attachment.Ang:Forward())
         fx:SetAngles(attachment.Ang)
-        fx:SetScale(self.MuzzleEffectScale)
+        if (self:GetBuu_Ironsights()) then
+            fx:SetScale(self.MuzzleEffectScale/2)
+        else
+            fx:SetScale(self.MuzzleEffectScale)
+        end
         if (self.Owner == LocalPlayer() && !self.Owner:ShouldDrawLocalPlayer()) then
             fx:SetEntity(LocalPlayer():GetViewModel())
         else
@@ -955,8 +963,11 @@ function SWEP:DrawScope()
         BaseClass.DrawScope(self)
     end
 
+    // Test code to make sure the scope is centered properly
+    /*
     surface.SetDrawColor(255, 255, 255, 255)
     surface.DrawRect(ScrW()/2-2, ScrH()/2-2, 4, 4)
+    */
 end
 
 hook.Add("PlayerCanPickupWeapon", "BuuFC3_PickupWeapons", function(ply, weapon)
@@ -1032,12 +1043,15 @@ if CLIENT then
                 end
                 mdl:SetCycle(vm:GetCycle())
             end
+            if (mdl:GetCycle() >= 0.99) then
+                mdl:SetCycle(1)
+            end
 
             local eyePos = EyePos()
             local eyeAng = EyeAngles()
 
             cam.Start3D(
-                eyePos,
+                Vector(0, 0, 0),
                 eyeAng,
                 10,
                 nil,
@@ -1048,10 +1062,11 @@ if CLIENT then
                 10
             )
                 cam.IgnoreZ(true)
-                    mdl:SetPos(eyePos - eyeAng:Forward() * wep.Scope3DZoom
-                        + eyeAng:Forward()*wep.Scope3DPos.x
-                        + eyeAng:Right()*wep.Scope3DPos.y
-                        + eyeAng:Up()*wep.Scope3DPos.z
+                    mdl:SetPos(
+                        -eyeAng:Forward() * wep.Scope3DZoom
+                        + eyeAng:Forward() * wep.Scope3DPos.x
+                        + eyeAng:Right() * wep.Scope3DPos.y
+                        + eyeAng:Up() * wep.Scope3DPos.z
                     )
                     mdl:SetAngles(eyeAng)
                     mdl:SetupBones()
@@ -1068,21 +1083,20 @@ if CLIENT then
 
         if (GetConVar("cl_buu_fc3_3dscope"):GetBool()) then
             local ply = LocalPlayer()
-            if not IsValid(ply) then return end
-
-            local wep = ply:GetActiveWeapon()
-            if not IsValid(wep) or not wep.IsBuu342FC3SWEP then return end
-            if not wep:IsScoped() then return end
-
-            local BlurSize = 3
-            cam.Start2D()
-                surface.SetMaterial(BlurMat)
-                surface.SetDrawColor(255, 255, 255, 255)
-                for i = 1, BlurSize do
-                    render.CopyRenderTargetToTexture(render.GetScreenEffectTexture())
-                    surface.DrawTexturedRect(0, 0, ScrW(), ScrH())
+            if (IsValid(ply)) then
+                local wep = ply:GetActiveWeapon()
+                if (IsValid(wep) && wep.IsBuu342FC3SWEP && wep:IsScoped()) then
+                    local BlurSize = 3
+                    cam.Start2D()
+                        surface.SetMaterial(BlurMat)
+                        surface.SetDrawColor(255, 255, 255, 255)
+                        for i = 1, BlurSize do
+                            render.CopyRenderTargetToTexture(render.GetScreenEffectTexture())
+                            surface.DrawTexturedRect(0, 0, ScrW(), ScrH())
+                        end
+                    cam.End2D()
                 end
-            cam.End2D()
+            end
         end
     end)
 
@@ -1159,48 +1173,49 @@ if CLIENT then
                         -- Get the player's c_hands, and make sure they exist
                         local simplemodel = player_manager.TranslateToPlayerModelName( ply:GetModel() )
                         local info = player_manager.TranslatePlayerHands( simplemodel )
-                        if (!info) then return end
+                        if (info) then
                         
-                        -- If the Grenade throw clientside model doesn't exist, create it
-                        if (!IsValid(ply.Grenade)) then
-                            ply.Grenade = ClientsideModel("models/weapons/FarCry3/c_grenade.mdl")
+                            -- If the Grenade throw clientside model doesn't exist, create it
+                            if (!IsValid(ply.Grenade)) then
+                                ply.Grenade = ClientsideModel("models/weapons/FarCry3/c_grenade.mdl")
+                            end
+                            
+                            -- Set stuff on the Grenade throwing viewmodel, but don't render it
+                            ply.Grenade:SetRenderOrigin(v:GetPos())
+                            ply.Grenade:SetRenderAngles(v:GetAngles())
+                            if (ply.FC3_ThrowState == THROWSTATE_PRIME) then
+                                ply.Grenade:ResetSequence("prime")
+                                ply.Grenade:SetCycle(1 - (ply.FC3_ThrowTime-CurTime())/THROWTIME_PRIME)
+                            elseif (ply.FC3_ThrowState == THROWSTATE_COOKING) then
+                                ply.Grenade:ResetSequence("cook")
+                                ply.Grenade:SetCycle(1 - (ply.FC3_ThrowLife-CurTime())/THROWTIME_COOKING)
+                            elseif (ply.FC3_ThrowState == THROWSTATE_THROWING) then
+                                ply.Grenade:ResetSequence("throw")
+                                ply.Grenade:SetCycle(1 - (ply.FC3_ThrowTime-CurTime())/THROWTIME_THROWING)
+                            end
+                            ply.Grenade:SetupBones()
+                            ply.Grenade:DrawModel()
+                            ply.Grenade:SetNoDraw(true)
+                            
+                            -- If the viewmodel hands don't exist, create them
+                            if (!IsValid(ply.GrenadeHands)) then
+                                ply.GrenadeHands = ClientsideModel(info.model)
+                            end
+                            
+                            -- Get the player's color
+                            local playerColor = v:GetOwner():GetPlayerColor()
+                            ply.GrenadeHands.GetPlayerColor = function()
+                                return playerColor
+                            end
+                            
+                            -- Draw the Grenade throwing hands by bonemerging them to the Grenade throw viewmodel
+                            ply.GrenadeHands:SetSkin(info.skin)
+                            ply.GrenadeHands:SetBodyGroups(info.body)
+                            ply.GrenadeHands:AddEffects(EF_BONEMERGE)
+                            ply.GrenadeHands:SetParent(ply.Grenade)
+                            ply.GrenadeHands:DrawModel()
+                            ply.GrenadeHands:SetNoDraw(true)
                         end
-                        
-                        -- Set stuff on the Grenade throwing viewmodel, but don't render it
-                        ply.Grenade:SetRenderOrigin(v:GetPos())
-                        ply.Grenade:SetRenderAngles(v:GetAngles())
-                        if (ply.FC3_ThrowState == THROWSTATE_PRIME) then
-                            ply.Grenade:ResetSequence("prime")
-                            ply.Grenade:SetCycle(1 - (ply.FC3_ThrowTime-CurTime())/THROWTIME_PRIME)
-                        elseif (ply.FC3_ThrowState == THROWSTATE_COOKING) then
-                            ply.Grenade:ResetSequence("cook")
-                            ply.Grenade:SetCycle(1 - (ply.FC3_ThrowLife-CurTime())/THROWTIME_COOKING)
-                        elseif (ply.FC3_ThrowState == THROWSTATE_THROWING) then
-                            ply.Grenade:ResetSequence("throw")
-                            ply.Grenade:SetCycle(1 - (ply.FC3_ThrowTime-CurTime())/THROWTIME_THROWING)
-                        end
-                        ply.Grenade:SetupBones()
-                        ply.Grenade:DrawModel()
-                        ply.Grenade:SetNoDraw(true)
-                        
-                        -- If the viewmodel hands don't exist, create them
-                        if (!IsValid(ply.GrenadeHands)) then
-                            ply.GrenadeHands = ClientsideModel(info.model)
-                        end
-                        
-                        -- Get the player's color
-                        local playerColor = v:GetOwner():GetPlayerColor()
-                        ply.GrenadeHands.GetPlayerColor = function()
-                            return playerColor
-                        end
-                        
-                        -- Draw the Grenade throwing hands by bonemerging them to the Grenade throw viewmodel
-                        ply.GrenadeHands:SetSkin(info.skin)
-                        ply.GrenadeHands:SetBodyGroups(info.body)
-                        ply.GrenadeHands:AddEffects(EF_BONEMERGE)
-                        ply.GrenadeHands:SetParent(ply.Grenade)
-                        ply.GrenadeHands:DrawModel()
-                        ply.GrenadeHands:SetNoDraw(true)
                     end
                 end
             cam.IgnoreZ(false)

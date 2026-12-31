@@ -62,7 +62,7 @@ SWEP.IronsightSound = 3
 SWEP.IronSightsPos = Vector(-2.665, -4.5, 2.15)
 SWEP.IronSightsAng = Vector(-0.151, 0.048, -1.543)
 
-SWEP.IronSightsShootPos = Vector(-3.065, -7, 2.55)
+SWEP.IronSightsShootPos = Vector(-2.665, -12, 2.15)
 SWEP.IronSightsShootAng = Vector(-0.151, 0.048, -1.543)
 
 SWEP.RunArmPos   = Vector(9.46, -3.454, -2.221)

@@ -69,7 +69,7 @@ SWEP.CrosshairType  = 2
 
 SWEP.Scope3DModel    = "models/weapons/FarCry3/c_z93_scope.mdl"
 SWEP.Scope3DZoom     = 1
-SWEP.Scope3DPos      = Vector(0, 0.0231, 0.036)
+SWEP.Scope3DPos      = Vector(0, 0.024, 0.036)
 SWEP.ScopeScale      = 0.7
 SWEP.IronsightReload = true
 
@@ -97,7 +97,7 @@ SWEP.MagDropTime       = 0.25
 SWEP.MagEmptyBodygroup = 1
 SWEP.WorldMagBodygroup = 3
 
-SWEP.ModMenu_Pos  = Vector(0, 8, 0)
+SWEP.ModMenu_Pos  = Vector(0, 8, -3)
 SWEP.ModMenu_Ang  = Angle(20, 90, 0)
 SWEP.ModMenu_Zoom = 0.6
 
@@ -106,7 +106,10 @@ SWEP.Mods    = {
     ["Supressors"] = {
         ["Muzzle Break"] = {
             icon       = "vgui/icons/FarCry3/attachments/muzzlebreak.png",
-            bodygroup  = {group = 1, sub = 2}
+            bodygroup  = {group = 1, sub = 2},
+            menuoffset = Vector(0, -2.5, 0),
+            alwayson   = true,
+            extramod   = true
         },
         ["Sound Suppressor"] = {
             icon       = "vgui/icons/FarCry3/attachments/supressor.png",

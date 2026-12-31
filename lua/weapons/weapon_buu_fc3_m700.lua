@@ -69,7 +69,7 @@ SWEP.CrosshairType  = 2
 
 SWEP.Scope3DModel    = "models/weapons/FarCry3/c_m700_scope.mdl"
 SWEP.Scope3DZoom     = 2.5
-SWEP.Scope3DPos      = Vector(0, 0.0085, 0.0245)
+SWEP.Scope3DPos      = Vector(0, 0.0055, 0.0245)
 SWEP.SniperTexture   = "scope/FC3Scope2"
 SWEP.ScopeScale      = 0.7 
 SWEP.IronsightReload = true

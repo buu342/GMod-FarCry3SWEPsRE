@@ -158,7 +158,7 @@ hook.Add("PostDrawViewModel", "FC3_ScopeParallaxDot", function(vm, ply, wep)
             else
                 render.DrawBox(
                     worldPos,
-                    matrix:GetAngles(),
+                    boneAng,
                     Vector(-1, -1, -1)*wep.IronParallaxDot_ScopeBox*wep.IronParallaxDot_ScopeSize,
                     Vector(1, 1, 1)*wep.IronParallaxDot_ScopeBox*wep.IronParallaxDot_ScopeSize,
                     color_white

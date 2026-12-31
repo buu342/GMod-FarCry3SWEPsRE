@@ -165,7 +165,6 @@ SWEP.Mods    = {
     }
 }
 
-
 SWEP.PaintJobs = {
     "Dry Lands",
     "Jungle",
@@ -176,6 +175,27 @@ SWEP.PaintJobs = {
 }
 
 list.Add("NPCUsableWeapons", {class = CLASSNAME, title = SWEP.Category.." "..SWEP.PrintName})
+
+
+/*-----------------------------
+    PlayViewmodelAnim
+    Plays an animation on the viewmodel
+    Separate function so that custom SWEPs can override animation logic
+    @Param The ACT to play
+-----------------------------*/
+
+function SWEP:PlayViewmodelAnim(anim)
+    if (self:Clip1() == self.Primary.ClipSize) then
+        if (anim == ACT_VM_IDLE) then
+            anim = ACT_VM_IDLE_M203
+        elseif (anim == ACT_VM_DRAW) then
+            anim = ACT_VM_DRAWFULL_M203
+        elseif (anim == ACT_VM_HOLSTER) then
+            anim = ACT_VM_HOLSTERFULL_M203
+        end
+    end
+    BaseClass.PlayViewmodelAnim(self, anim)
+end
 
 
 function SWEP:PreDrawViewModel(vm, weapon, ply, flags)

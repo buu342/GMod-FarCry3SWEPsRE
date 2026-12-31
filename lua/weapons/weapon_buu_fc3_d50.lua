@@ -67,8 +67,8 @@ SWEP.ReloadAmmoTimeEmpty = 0.8
 
 SWEP.ReloadIronAnim       = ACT_VM_RELOAD_END
 SWEP.ReloadIronAnimEmpty  = ACT_VM_RELOAD_END_EMPTY
-SWEP.SprintAnimStart      = ACT_VM_HOLSTER
-SWEP.SprintAnimStartEmpty = ACT_VM_HOLSTER_EMPTY
+SWEP.SprintAnimStart      = ACT_VM_UNDEPLOY
+SWEP.SprintAnimStartEmpty = ACT_VM_UNDEPLOY_EMPTY
 SWEP.SprintAnim           = ACT_VM_SPRINT_IDLE
 SWEP.SprintAnimEmpty      = ACT_VM_SPRINT_LEAVE
 SWEP.SprintAnimEnd        = ACT_VM_DEPLOY
@@ -103,41 +103,41 @@ SWEP.Mods    = {
             dotmat    = Material("models/FarCry3/weapons/common/Sight_03"),
             dotsize   = 75,
             scopesize = 0.39,
-            scopepos  = Vector(0, 1, 1.38),
-            scopebox  = Vector(1.5, 1, 1),
+            scopepos = Vector(0.000, 1.000, 1.320),
+            scopebox = Vector(1.500, 1.000, 1.079)
         },
         ["Reflex Sight"] = {
             icon      = "vgui/icons/FarCry3/attachments/reflex.png",
             bodygroup = {group = 1, sub = 3},
-            ironpos = Vector(-3.981, 1.585, -0.06),
-            ironang = Vector(0, 0, -3.53),
+            ironpos   = Vector(-3.981, 1.59, -0.06),
+            ironang   = Vector(0.001, -0.03, -3.53),
             ironfov   = 60,
             dotmat    = Material("models/FarCry3/weapons/common/Sight_02"),
             dotsize   = 75,
-            scopesize = 0.49,
-            scopepos  = Vector(0, 1, 1.37),
+            scopesize = 0.54,
+            scopepos  = Vector(0.000, 1.000, 1.320)
         },
         ["Optical Sight"] = {
             icon      = "vgui/icons/FarCry3/attachments/optical.png",
             bodygroup = {group = 1, sub = 4},
-            ironpos = Vector(-4.04, 18.294, 0),
-            ironang = Vector(0.079, -0.1, -3.53),
+            ironpos   = Vector(-4.04, 18.294, 0),
+            ironang   = Vector(0.079, -0.1, -3.53),
             ironfov   = 55,
             dotmat    = Material("models/FarCry3/weapons/common/Sight_04"),
             dotsize   = 70,
-            scopesize = 0.5,
-            scopepos  = Vector(0, 1, 1.29),
+            scopesize = 0.466,
+            scopepos  = Vector(0.000, 1.000, 1.230)
         },
         ["Marksman Sight"] = {
             icon      = "vgui/icons/FarCry3/attachments/acog.png",
             bodygroup = {group = 1, sub = 5},
-            ironpos = Vector(-4.111, 16.047, 0.079),
-            ironang = Vector(-0.19, -0.201, -3.53),
+            ironpos   = Vector(-4.111, 16.047, 0.079),
+            ironang   = Vector(-0.19, -0.201, -3.53),
             ironfov   = 55,
             dotmat    = Material("models/FarCry3/weapons/common/Sight_01"),
             dotsize   = 70,
-            scopesize = 0.48,
-            scopepos  = Vector(0, 0, 1.38),
+            scopesize = 0.471,
+            scopepos  = Vector(0.000, 0.000, 1.340),
             extramod  = true
         }
     }

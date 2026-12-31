@@ -75,7 +75,7 @@ SWEP.HolsterAnimEmpty      = -1
 SWEP.TwitchAnimEmpty       = -1
 SWEP.TwitchAnimIron        = ACT_VM_IDLE_EMPTY
 SWEP.ReloadIronAnim        = ACT_VM_RELOAD_END
-SWEP.SprintAnimStart       = ACT_VM_HOLSTER
+SWEP.SprintAnimStart       = ACT_VM_UNDEPLOY
 SWEP.SprintAnim            = ACT_VM_SPRINT_IDLE
 SWEP.SprintAnimEnd         = ACT_VM_DEPLOY
 
@@ -104,54 +104,54 @@ SWEP.Mods    = {
             bodygroup     = {group = 3, sub = 2},
         },
         ["Red Dot Sight"] = {
-            icon      = "vgui/icons/FarCry3/attachments/reddot.png",
-            bodygroup = {group = 2, sub = 1},
-            ironpos   = Vector(-3.228, 8.175, -0.071),
-            ironang   = Vector(-0.394, -0.371, -1.897),
-            dotmat    = Material("models/FarCry3/weapons/common/Sight_03"),
-            dotsize   = 60,
-            scopesize = 0.39,
-            scopepos  = Vector(0, 1, 1.38),
-            scopebox  = Vector(1.5, 1, 1),
+            icon       = "vgui/icons/FarCry3/attachments/reddot.png",
+            bodygroup  = {group = 2, sub = 1},
+            ironpos    = Vector(-3.228, 8.175, -0.071),
+            ironang    = Vector(-0.394, -0.371, -1.897),
+            dotmat     = Material("models/FarCry3/weapons/common/Sight_03"),
+            dotsize    = 60,
+            scopesize  = 0.39,
+            scopepos   = Vector(0.000, 1.000, 1.371),
+            scopebox   = Vector(1.500, 1.000, 1.035),
             menuoffset = Vector(-0.8, 0, -0.3)
         },
         ["Reflex Sight"] = {
-            icon      = "vgui/icons/FarCry3/attachments/reflex.png",
-            bodygroup = {group = 2, sub = 2},
-            ironpos = Vector(-3.31, 18.509, 0.009),
-            ironang = Vector(-0.39, -0.371, -1.9),
-            ironfov   = 60,
-            dotmat    = Material("models/FarCry3/weapons/common/Sight_02"),
-            dotsize   = 75,
-            scopesize = 0.49,
-            scopepos  = Vector(0, 1, 1.37),
+            icon       = "vgui/icons/FarCry3/attachments/reflex.png",
+            bodygroup  = {group = 2, sub = 2},
+            ironpos    = Vector(-3.29, 18.51, 0.009),
+            ironang    = Vector(-0.39, -0.371, -1.9),
+            ironfov    = 60,
+            dotmat     = Material("models/FarCry3/weapons/common/Sight_02"),
+            dotsize    = 75,
+            scopesize  = 0.5,
+            scopepos   = Vector(0.000, 1.000, 1.370),
             menuoffset = Vector(-0.8, 0, -0.3)
         },
         ["Optical Sight"] = {
-            icon      = "vgui/icons/FarCry3/attachments/optical.png",
-            bodygroup = {group = 2, sub = 3},
-            ironpos = Vector(-3.37, 30, 0.209),
-            ironang = Vector(-0.39, -0.371, -1.9),
-            ironfov   = 55,
-            dotmat    = Material("models/FarCry3/weapons/common/Sight_04"),
-            dotsize   = 75,
-            scopesize = 0.5,
-            scopepos  = Vector(0, 1, 1.29),
+            icon       = "vgui/icons/FarCry3/attachments/optical.png",
+            bodygroup  = {group = 2, sub = 3},
+            ironpos    = Vector(-3.35, 30, 0.209),
+            ironang    = Vector(-0.39, -0.371, -1.9),
+            ironfov    = 55,
+            dotmat     = Material("models/FarCry3/weapons/common/Sight_04"),
+            dotsize    = 50,
+            scopesize  = 0.5,
+            scopepos   = Vector(0.000, 1.000, 1.255),
             menuoffset = Vector(-0.8, 0, -0.3),
-            extramod  = true
+            extramod   = true
         },
         ["Marksman Sight"] = {
-            icon      = "vgui/icons/FarCry3/attachments/acog.png",
-            bodygroup = {group = 2, sub = 4},
-            ironpos = Vector(-3.391, 30, 0.07),
-            ironang = Vector(-0.35, -0.401, -1.9),
-            ironfov   = 55,
-            dotmat    = Material("models/FarCry3/weapons/common/Sight_01"),
-            dotsize   = 75,
-            scopesize = 0.48,
-            scopepos  = Vector(0, 0, 1.38),
+            icon       = "vgui/icons/FarCry3/attachments/acog.png",
+            bodygroup  = {group = 2, sub = 4},
+            ironpos    = Vector(-3.391, 30, 0.07),
+            ironang    = Vector(-0.35, -0.401, -1.9),
+            ironfov    = 55,
+            dotmat     = Material("models/FarCry3/weapons/common/Sight_01"),
+            dotsize    = 50,
+            scopesize  = 0.5,
+            scopepos   = Vector(0.000, 0.000, 1.360),
             menuoffset = Vector(-0.8, 0, -0.3),
-            extramod  = true
+            extramod   = true
         }
     }
 }
