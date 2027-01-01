@@ -108,6 +108,8 @@ SWEP.Primary.AnimIronEmpty = -1
 SWEP.HolsterAnimEmpty      = -1
 SWEP.TwitchAnimEmpty       = -1
 
+SWEP.CasingEffect = "buu_fc3_shell_556"
+
 SWEP.MagModel          = "models/weapons/FarCry3/w_p416_mag.mdl"
 SWEP.MagDropTime       = 0.35
 SWEP.MagEmptyBodygroup = 1

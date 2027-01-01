@@ -47,7 +47,7 @@ function EFFECT:Init(data)
             particle:SetAirResistance(160)
             particle:SetNextThink(CurTime())
             particle:SetThinkFunction(function(p)
-                if IsValid(WeaponEnt) then
+                if (IsValid(WeaponEnt)) then
                     local data = WeaponEnt:GetAttachment(Attachment)
                     if data then
                         p:SetPos(data.Pos)

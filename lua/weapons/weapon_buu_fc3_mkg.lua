@@ -86,6 +86,8 @@ SWEP.PenetrateCount = 2
 SWEP.PenetrateMax   = 16
 
 SWEP.IronsightSound = 3
+SWEP.DrawSound      = { Sound("FarCry3/weapons/deploy_lmg1.wav"), Sound("FarCry3/weapons/deploy_lmg2.wav") }
+SWEP.HolsterSound   = { Sound("FarCry3/weapons/holster_lmg1.wav"), Sound("FarCry3/weapons/holster_lmg2.wav") }
 
 SWEP.IronSightsPos = Vector(-3.34, -4.45, 2.078)
 SWEP.IronSightsAng = Vector(-0.281, -0.281, -0.518)

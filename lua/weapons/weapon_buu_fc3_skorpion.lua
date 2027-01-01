@@ -85,8 +85,8 @@ SWEP.Primary.Ammo        = "smg1"
 SWEP.MuzzleEffectScale = 1
 
 SWEP.IronsightSound = 2
-SWEP.DrawSound      = { Sound("FarCry3/weapons/deploy_smg1.wav"), Sound("FarCry3/weapons/deploy_smg2.wav") }
-SWEP.HolsterSound   = { Sound("FarCry3/weapons/holster_smg1.wav"), Sound("FarCry3/weapons/holster_smg2.wav") }
+SWEP.DrawSound      = { Sound("FarCry3/weapons/deploy_pistol1.wav"), Sound("FarCry3/weapons/deploy_pistol2.wav") }
+SWEP.HolsterSound   = { Sound("FarCry3/weapons/holster_pistol1.wav"), Sound("FarCry3/weapons/holster_pistol2.wav") }
 
 SWEP.IronSightsPos = Vector(-6.167, 4.809, 0.8)
 SWEP.IronSightsAng = Vector(0.589, -0.301, -2.392)
@@ -107,7 +107,7 @@ SWEP.SprintAnimEmpty      = ACT_VM_SPRINT_LEAVE
 SWEP.SprintAnimEnd        = ACT_VM_DEPLOY
 SWEP.SprintAnimEndEmpty   = ACT_VM_DEPLOY_EMPTY
 
-SWEP.ThirdPersonShell  = "ShellEject"
+SWEP.CasingEffect      = "buu_fc3_shell_45"
 SWEP.MagModel          = "models/weapons/FarCry3/w_skorpion_mag.mdl"
 SWEP.MagDropTime       = 0.3
 SWEP.WorldMagBodygroup = 3

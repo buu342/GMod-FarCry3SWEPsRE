@@ -49,6 +49,8 @@ SWEP.Primary.Ammo        = "buckshot"
 
 SWEP.IronsightSpeed  = 0.01
 SWEP.IronsightSound  = 1
+SWEP.DrawSound       = { Sound("FarCry3/weapons/deploy_pistol1.wav"), Sound("FarCry3/weapons/deploy_pistol2.wav") }
+SWEP.HolsterSound    = { Sound("FarCry3/weapons/holster_pistol1.wav"), Sound("FarCry3/weapons/holster_pistol2.wav") }
 SWEP.CrosshairType   = 3
 SWEP.IronsightReload = false
 SWEP.PistolSprint    = true
@@ -68,6 +70,8 @@ SWEP.ReloadAnimEmpty       = -1
 SWEP.SprintAnimStart       = ACT_VM_UNDEPLOY
 SWEP.SprintAnim            = ACT_VM_SPRINT_IDLE
 SWEP.SprintAnimEnd         = ACT_VM_DEPLOY
+
+SWEP.CasingEffect = "buu_fc3_shell_12g"
 
 SWEP.ModMenu_Pos  = Vector(-2, -0.1, 0)
 SWEP.ModMenu_Zoom = 0.5

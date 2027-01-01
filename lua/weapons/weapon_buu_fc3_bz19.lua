@@ -101,7 +101,7 @@ SWEP.ReloadAmmoTimeEmpty = 0.85
 
 SWEP.Primary.AnimIronEmpty = -1
 
-SWEP.ThirdPersonShell  = "ShellEject"
+SWEP.CasingEffect      = "buu_fc3_shell_9mm"
 SWEP.MagModel          = "models/weapons/FarCry3/w_bz19_mag.mdl"
 SWEP.MagDropTime       = 0.25
 SWEP.WorldMagBodygroup = 3

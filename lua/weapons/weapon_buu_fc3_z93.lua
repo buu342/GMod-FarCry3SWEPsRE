@@ -65,6 +65,8 @@ SWEP.PenetrateCount = 3
 SWEP.PenetrateMax   = 32
 
 SWEP.IronsightSound = 3
+SWEP.DrawSound      = { Sound("FarCry3/weapons/deploy_shotgun1.wav"), Sound("FarCry3/weapons/deploy_shotgun2.wav") }
+SWEP.HolsterSound   = { Sound("FarCry3/weapons/holster_shotgun1.wav"), Sound("FarCry3/weapons/holster_shotgun2.wav") }
 SWEP.CrosshairType  = 2
 
 SWEP.Scope3DModel    = "models/weapons/FarCry3/c_z93_scope.mdl"
@@ -91,6 +93,8 @@ SWEP.DrawAnimEmpty         = -1
 SWEP.Primary.AnimIronEmpty = -1
 SWEP.HolsterAnimEmpty      = -1
 SWEP.TwitchAnimEmpty       = -1
+
+SWEP.CasingEffect = "buu_fc3_shell_50"
 
 SWEP.MagModel          = "models/weapons/FarCry3/w_z93_mag.mdl"
 SWEP.MagDropTime       = 0.25

@@ -11,17 +11,14 @@ TODO:
     CODE BUGS
         - Fix return on hooks
         - Reloading while ironsighting should work
-        - 3D Scope needs 2 balls
-            - Review all scope pos and sizes
+        - Review all scope pos and sizes
         - Sprint animation while holding iron
         - Fix weapon equip taking a while to add bodygroups and skins
         - Spawned/dropped guns should have paintjobs and mods on the worldmodel
         - Context menu prevent shoot when open (becomes impossible to click)
-        - Remove $surfaceprop from everything
+        - Remove $surfaceprop from all VMTs
         - HL2 Grab support
     FEATURES
-        - Muzzleflash Heatwave client option
-        - Rifle Muzzleflash
         - Z93 Muzzle Break Attachment
         - Modify paintjob system for selecting specific skins and/or functions (then make dlc sniper)
         - Add a function for people to register custom paintjobs
@@ -32,9 +29,9 @@ TODO:
         - FC3 Healing anims
         - Comment code
     EFFECT
+        - Muzzleflash Heatwave client option
+        - Rifle Muzzleflash
         - Check effects are attaching properly when multiple
-        - Custom bullet shell ejection with smoke
-        - PKM Eject belt links too
         - Muzzleflash thirdperson in both single and multi
         - Bullet ejection worldmodel direction
     VM
@@ -76,6 +73,7 @@ SWEP.MuzzleEffectSparks             = true
 SWEP.MuzzleEffectScale              = 2
 SWEP.MuzzleEffectAttachment         = 1
 SWEP.MuzzleEffectAttachmentSilenced = 3
+SWEP.CasingEffect                   = "buu_fc3_shell_762"
 
 SWEP.DrawSound         = { Sound("FarCry3/weapons/deploy_rifle1.wav"), Sound("FarCry3/weapons/deploy_rifle2.wav") }
 SWEP.HolsterSound      = { Sound("FarCry3/weapons/holster_rifle1.wav"), Sound("FarCry3/weapons/holster_rifle2.wav") }
@@ -773,6 +771,29 @@ function SWEP:SetPaintJob(paint)
 end
 
 
+-- Bodge solution for rendering casing effects on top of the viewmodel
+FC3EjectedVMCasings = FC3EjectedVMCasings or {}
+hook.Add("PostDrawViewModel", "DrawEjectedCasings", function()
+    for i = #FC3EjectedVMCasings, 1, -1 do
+        local casing = FC3EjectedVMCasings[i]
+
+        if (!IsValid(casing.Ent) or !IsValid(casing.PhysicsEnt) or CurTime() >= casing.DieTime) then
+            if (IsValid(casing.Ent)) then
+                SafeRemoveEntity(casing.Ent)
+            end
+
+            table.remove(FC3EjectedVMCasings, i)
+            continue
+        end
+
+        casing.Ent:SetPos(casing.PhysicsEnt:GetPos())
+        casing.Ent:SetAngles(casing.PhysicsEnt:GetAngles())
+
+        casing.Ent:DrawModel()
+    end
+end)
+
+
 /*-----------------------------
     DrawWorldModel
     Called when we are about to draw the opaque 
@@ -982,6 +1003,12 @@ hook.Add("PlayerCanPickupWeapon", "BuuFC3_PickupWeapons", function(ply, weapon)
             weapon:SetClip1(0)
 
             if (!ply:KeyDown(IN_USE)) then
+                return false
+            end
+
+            local trace = ply:GetEyeTrace()
+
+            if (trace.Entity ~= weapon) then
                 return false
             end
         end

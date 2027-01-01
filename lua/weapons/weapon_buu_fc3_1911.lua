@@ -54,6 +54,8 @@ SWEP.Primary.Ammo        = "pistol"
 
 SWEP.IronsightSpeed  = 0.01
 SWEP.IronsightSound  = 1
+SWEP.DrawSound       = { Sound("FarCry3/weapons/deploy_pistol1.wav"), Sound("FarCry3/weapons/deploy_pistol2.wav") }
+SWEP.HolsterSound    = { Sound("FarCry3/weapons/holster_pistol1.wav"), Sound("FarCry3/weapons/holster_pistol2.wav") }
 SWEP.CrosshairType   = 2
 SWEP.IronsightReload = true
 SWEP.PistolSprint    = true
@@ -76,7 +78,7 @@ SWEP.SprintAnimEmpty      = ACT_VM_SPRINT_LEAVE
 SWEP.SprintAnimEnd        = ACT_VM_DEPLOY
 SWEP.SprintAnimEndEmpty   = ACT_VM_DEPLOY_EMPTY
 
-SWEP.ThirdPersonShell  = "ShellEject"
+SWEP.CasingEffect      = "buu_fc3_shell_45"
 SWEP.MagModel          = "models/weapons/FarCry3/w_1911_mag.mdl"
 SWEP.MagDropTime       = 0.2
 SWEP.WorldMagBodygroup = 3

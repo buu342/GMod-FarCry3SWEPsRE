@@ -75,6 +75,8 @@ SWEP.PenetrateCount = 2
 SWEP.PenetrateMax   = 16
 
 SWEP.IronsightSound = 3
+SWEP.DrawSound      = { Sound("FarCry3/weapons/deploy_lmg1.wav"), Sound("FarCry3/weapons/deploy_lmg2.wav") }
+SWEP.HolsterSound   = { Sound("FarCry3/weapons/holster_lmg1.wav"), Sound("FarCry3/weapons/holster_lmg2.wav") }
 
 SWEP.IronSightsPos = Vector(-2.725, -7.21, 1.139)
 SWEP.IronSightsAng = Vector(-0.491, -0.187, -1.604)
@@ -176,7 +178,6 @@ SWEP.PaintJobs = {
 
 list.Add("NPCUsableWeapons", {class = CLASSNAME, title = SWEP.Category.." "..SWEP.PrintName})
 
-
 /*-----------------------------
     PlayViewmodelAnim
     Plays an animation on the viewmodel
@@ -197,6 +198,41 @@ function SWEP:PlayViewmodelAnim(anim)
     BaseClass.PlayViewmodelAnim(self, anim)
 end
 
+
+/*-----------------------------
+    ShellEjectEffect
+    Handles the (thirdperson) shell effect emission
+    @Param Where to attach the effect to
+-----------------------------*/
+
+function SWEP:ShellEjectEffect(effect, attachment, isvm)
+
+    -- Emit the normal bullet shell
+    BaseClass.ShellEjectEffect(self, effect, attachment, isvm)
+
+    -- Emit bullet link
+    if (isvm) then
+        attachment = self.Owner:GetViewModel():GetAttachment(3)
+    else
+        attachment = self:GetAttachment(3)
+    end
+    local fx = EffectData()
+    local pos = attachment.Pos
+    if (isvm) then
+        pos = self:FormatViewModelAttachment(pos)
+    end
+    fx:SetOrigin(pos)
+    if (isvm) then
+        fx:SetEntity(self.Owner:GetViewModel())
+    else
+        fx:SetEntity(self)
+    end
+    fx:SetStart(attachment.Pos)
+    fx:SetNormal(attachment.Ang:Forward())
+    fx:SetAngles(attachment.Ang)
+    fx:SetAttachment(3)
+    util.Effect("buu_fc3_shell_link", fx)
+end
 
 function SWEP:PreDrawViewModel(vm, weapon, ply, flags)
 

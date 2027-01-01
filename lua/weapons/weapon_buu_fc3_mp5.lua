@@ -100,7 +100,7 @@ SWEP.RunArmAngle = Vector(-10, 39.069, -20)
 SWEP.ReloadAmmoTime      = 0.8
 SWEP.ReloadAmmoTimeEmpty = 0.85
 
-SWEP.ThirdPersonShell  = "ShellEject"
+SWEP.CasingEffect      = "buu_fc3_shell_9mm"
 SWEP.MagModel          = "models/weapons/FarCry3/w_mp5_mag.mdl"
 SWEP.MagDropTime       = 0.3
 SWEP.WorldMagBodygroup = 3

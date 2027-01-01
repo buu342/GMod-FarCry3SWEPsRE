@@ -535,7 +535,7 @@ sound.Add(soundData)
 local soundData = {
     name        = "Weapon_FC3_AK47.Move3",
     channel     = CHAN_USER_BASE,
-    volume      = 0.1,
+    volume      = 0.05,
     soundlevel  = 100,
     pitchstart  = 100,
     pitchend    = 100,

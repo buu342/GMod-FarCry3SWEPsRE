@@ -48,6 +48,8 @@ SWEP.Primary.Automatic   = false
 SWEP.Primary.Ammo        = "buckshot"
 
 SWEP.IronsightSound = 3
+SWEP.DrawSound      = { Sound("FarCry3/weapons/deploy_shotgun1.wav"), Sound("FarCry3/weapons/deploy_shotgun2.wav") }
+SWEP.HolsterSound   = { Sound("FarCry3/weapons/holster_shotgun1.wav"), Sound("FarCry3/weapons/holster_shotgun2.wav") }
 SWEP.CrosshairType  = 3
 
 SWEP.IronSightsPos = Vector(-2.37, -1.27, 1.289)
@@ -67,6 +69,8 @@ SWEP.Primary.AnimEmpty     = -1
 SWEP.Primary.AnimIronEmpty = -1
 SWEP.HolsterAnimEmpty      = -1
 SWEP.TwitchAnimEmpty       = -1
+
+SWEP.CasingEffect = "buu_fc3_shell_12g"
 
 SWEP.Shotgun     = true
 SWEP.DestroyDoor = true
