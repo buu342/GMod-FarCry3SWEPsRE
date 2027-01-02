@@ -468,7 +468,7 @@ list.Set("DesktopWindows", "FC3WeaponCustomization_Widget", {
 })
 
 hook.Add("ContextMenuOpened", "FC3WeaponCustomization_ShouldShow", function()
-if not IsValid(g_ContextMenu) then return end
+    if not IsValid(g_ContextMenu) then return end
 
     local widgets = g_ContextMenu.DesktopWidgets
     if not IsValid(widgets) then return end

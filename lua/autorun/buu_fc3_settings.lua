@@ -20,6 +20,7 @@ if CLIENT then
             FC3SWEPsSettings.Options["#Default"] = {
                 cl_buu_fc3_modmenubind = "",
                 cl_buu_fc3_hud = "1",
+                cl_buu_fc3_heatwave = "1",
                 cl_buu_fc3_3dscope = "1",
                 cl_buu_fc3_scopehints = "1",
             }
@@ -45,6 +46,15 @@ if CLIENT then
                 Command = "cl_buu_fc3_scopehints",
             })
 
+            panel:AddControl("Label", {Text = ""})
+
+            panel:AddControl("CheckBox", {
+                Label = "Heatwave Effect",
+                Command = "cl_buu_fc3_heatwave",
+            })
+
+            panel:AddControl("Label", {Text = ""})
+            
             panel:AddControl( "Numpad", { Label = "Grenade Key", Command = "cl_buu_fc3_grenadebutton", ButtonSize = 22 } )
             /*
             panel:AddControl( "Numpad", { Label = "Ammo Swap Key (Forward)", Command = "cl_buu_rage_ammobutton", ButtonSize = 22 } )
@@ -263,6 +273,10 @@ end
 
 if (!ConVarExists("cl_buu_fc3_3dscope")) then
     CreateClientConVar("cl_buu_fc3_3dscope", '1', true)
+end
+
+if (!ConVarExists("cl_buu_fc3_heatwave")) then
+    CreateClientConVar("cl_buu_fc3_heatwave", '1', true)
 end
 
 if (!ConVarExists("cl_buu_fc3_scopehints")) then

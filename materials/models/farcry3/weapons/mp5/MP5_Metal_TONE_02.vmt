@@ -5,7 +5,6 @@
 
     "$ssbump"      1
 
-    "$surfaceprop" "metal"
     "$model"       1
     
     "$phong"              1

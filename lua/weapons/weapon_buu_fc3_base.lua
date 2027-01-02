@@ -9,14 +9,12 @@ https://github.com/buu342/GMod-FarCry3SWEPsRE
 /*------------------------------------------------------------
 TODO:
     CODE BUGS
-        - Fix return on hooks
         - Reloading while ironsighting should work
         - Review all scope pos and sizes
         - Sprint animation while holding iron
         - Fix weapon equip taking a while to add bodygroups and skins
         - Spawned/dropped guns should have paintjobs and mods on the worldmodel
         - Context menu prevent shoot when open (becomes impossible to click)
-        - Remove $surfaceprop from all VMTs
         - HL2 Grab support
     FEATURES
         - Z93 Muzzle Break Attachment
@@ -29,16 +27,10 @@ TODO:
         - FC3 Healing anims
         - Comment code
     EFFECT
-        - Muzzleflash Heatwave client option
         - Rifle Muzzleflash
         - Check effects are attaching properly when multiple
         - Muzzleflash thirdperson in both single and multi
         - Bullet ejection worldmodel direction
-    VM
-        - 44M Left arm ironsight
-        - Close left hand on MP5 to hide the gap
-        - Check left thumb bend on all viewmodels
-        - Better sprint in and out anim for pistols
 ------------------------------------------------------------*/
 
 AddCSLuaFile()
@@ -991,32 +983,6 @@ function SWEP:DrawScope()
     */
 end
 
-hook.Add("PlayerCanPickupWeapon", "BuuFC3_PickupWeapons", function(ply, weapon)
-    if (weapon.IsBuu342FC3SWEP) then
-        local groundgun = weapon:GetCreationTime()+0.1 < CurTime()
-
-        if (groundgun) then
-            local ammotype = weapon:GetPrimaryAmmoType()
-            local ammoleft = weapon:Clip1()
-
-            ply:GiveAmmo(ammoleft, ammotype)
-            weapon:SetClip1(0)
-
-            if (!ply:KeyDown(IN_USE)) then
-                return false
-            end
-
-            local trace = ply:GetEyeTrace()
-
-            if (trace.Entity ~= weapon) then
-                return false
-            end
-        end
-
-        return true
-    end
-end)
-
 
 
 
@@ -1024,14 +990,13 @@ end)
 if CLIENT then
     hook.Add("PostDrawOpaqueRenderables", "BuuFC3_Scope3D", function(depth, skybox)
 
-        if (GetConVar("cl_buu_fc3_3dscope"):GetBool()) then
+        local ply = LocalPlayer()
+        if (IsValid(ply:GetActiveWeapon()) && ply:GetActiveWeapon().IsBuu342FC3SWEP && GetConVar("cl_buu_fc3_3dscope"):GetBool()) then
             if depth or skybox then return end
 
-            local ply = LocalPlayer()
             if not IsValid(ply) then return end
 
             local wep = ply:GetActiveWeapon()
-            if not IsValid(wep) or not wep.IsBuu342FC3SWEP then return end
             if not wep:IsScoped() then return end
 
             if not IsValid(wep.ScopeModel) then
@@ -1107,7 +1072,6 @@ if CLIENT then
 
     local BlurMat = Material( "effects/farcry3/scopeblur" )
     hook.Add("RenderScreenspaceEffects", "BuuFC3_Scope3DBlur", function()
-
         if (GetConVar("cl_buu_fc3_3dscope"):GetBool()) then
             local ply = LocalPlayer()
             if (IsValid(ply)) then

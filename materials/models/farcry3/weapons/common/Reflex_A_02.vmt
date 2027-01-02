@@ -4,7 +4,6 @@
     "$bumpmap"     "models/FarCry3/weapons/common/Reflex_A_02_normal"
     "$ssbump"      1
 
-    "$surfaceprop" "metal"
     "$model"       1
 
     "$phong"                1

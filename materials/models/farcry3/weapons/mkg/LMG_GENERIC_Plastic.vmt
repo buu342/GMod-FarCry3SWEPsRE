@@ -2,7 +2,6 @@
 {
     "$basetexture" "models/FarCry3/weapons/MKG/PlasticCold"
 
-    "$surfaceprop" "metal"
     "$model"       1
 
     "$phong"                1

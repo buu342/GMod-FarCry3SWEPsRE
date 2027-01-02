@@ -4,7 +4,6 @@
     "$bumpmap"     "models/FarCry3/weapons/1911/KW1911_normal"
     "$ssbump"      1
 
-    "$surfaceprop" "metal"
     "$model"       1
     
     "$phong"              1

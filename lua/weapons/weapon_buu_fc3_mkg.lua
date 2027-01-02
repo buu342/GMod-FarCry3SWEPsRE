@@ -11,7 +11,7 @@ SWEP.Base = "weapon_buu_fc3_base"
 SWEP.Spawnable      = true
 SWEP.AdminSpawnable = true
 
-SWEP.Slot    = 2
+SWEP.Slot    = 3
 SWEP.SlotPos = 1
 
 SWEP.ViewModel  = "models/weapons/FarCry3/c_mkg.mdl"

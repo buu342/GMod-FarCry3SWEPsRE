@@ -75,18 +75,20 @@ function EFFECT:Init(data)
     end
 
     -- Heat refraction
-    for i=1,3 do 
-        local particle = emitter:Add("effects/farcry3/refract", Position)
-        if (particle != nil) then
-            particle:SetVelocity(Vector(math.random(-20,20),math.random(-20,20),math.random(-20,20)))
-            particle:SetDieTime(math.Rand(0.1,0.5))
-            particle:SetStartAlpha(math.Rand(50,155))
-            particle:SetStartSize(math.random(0.5,1)*i*Scale)
-            particle:SetEndSize(math.Rand(2,3)*i)
-            particle:SetRoll(math.Rand(180,480))
-            particle:SetRollDelta(math.Rand(-1,1))
-            particle:SetColor(200,200,200)
-            particle:SetAirResistance(140)
+    if (GetConVar("cl_buu_fc3_heatwave"):GetBool()) then
+        for i=1,3 do 
+            local particle = emitter:Add("effects/farcry3/refract", Position)
+            if (particle != nil) then
+                particle:SetVelocity(Vector(math.random(-20,20),math.random(-20,20),math.random(-20,20)))
+                particle:SetDieTime(math.Rand(0.1,0.5))
+                particle:SetStartAlpha(math.Rand(50,155))
+                particle:SetStartSize(math.random(0.5,1)*i*Scale)
+                particle:SetEndSize(math.Rand(2,3)*i)
+                particle:SetRoll(math.Rand(180,480))
+                particle:SetRollDelta(math.Rand(-1,1))
+                particle:SetColor(200,200,200)
+                particle:SetAirResistance(140)
+            end
         end
     end
 

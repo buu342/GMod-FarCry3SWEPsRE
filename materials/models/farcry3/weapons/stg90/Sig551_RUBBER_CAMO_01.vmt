@@ -4,7 +4,6 @@
     "$bumpmap"     "models/FarCry3/weapons/STG90/Sig551_normal"
     "$ssbump"      1
 
-    "$surfaceprop" "metal"
     "$model"       1
 
     "$phong"                1

@@ -3,7 +3,6 @@
     "$basetexture" "models/FarCry3/weapons/common/DirtyWindow_01"
 
     "$translucent" 1
-    "$surfaceprop" "metal"
     "$model"       1
 
     "$phong"              1

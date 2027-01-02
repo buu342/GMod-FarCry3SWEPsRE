@@ -4,7 +4,6 @@
     "$bumpmap"     "models/FarCry3/weapons/MP5/MP5_normal"
     "$ssbump"      1
 
-    "$surfaceprop" "metal"
     "$model"       1
     
     "$phong"              1
